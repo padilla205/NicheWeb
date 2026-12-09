@@ -15,7 +15,8 @@ export function SideNav() {
       aria-label="Secciones"
       className="side-nav-ceramic sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 border-l-2 p-3 md:block"
     >
-      {/* La pastilla de la seccion elegida es una sola: al elegir otra se desliza hasta ella */}
+      {/* Al elegir una seccion: el boton se hunde un poco al presionarlo, su pastilla aparece creciendo
+          y el icono da un pequeño salto */}
       <MotionConfig reducedMotion="user">
         <ul className="flex flex-col gap-1">
           {sections.map(({ path, label, icon: Icon }) => (
@@ -24,7 +25,7 @@ export function SideNav() {
                 to={path}
                 className={({ isActive }) =>
                   cn(
-                    'relative flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground',
+                    'relative flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-[color,scale] duration-150 hover:text-foreground motion-safe:active:scale-[0.96]',
                     isActive && 'text-foreground',
                   )
                 }
@@ -33,13 +34,21 @@ export function SideNav() {
                   <>
                     {isActive && (
                       <motion.span
-                        layoutId="side-nav-active"
-                        transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.15 }}
-                        style={{ borderRadius: 999 }}
-                        className="side-nav-pill absolute inset-0"
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ type: 'spring', visualDuration: 0.25, bounce: 0.3 }}
+                        className="side-nav-pill absolute inset-0 rounded-full"
                       />
                     )}
-                    <Icon className="relative size-4" />
+                    <motion.span
+                      key={String(isActive)}
+                      initial={isActive ? { scale: 0.6, rotate: -12 } : false}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.5 }}
+                      className="relative flex"
+                    >
+                      <Icon className="size-4" />
+                    </motion.span>
                     <span className="relative">{label}</span>
                   </>
                 )}
