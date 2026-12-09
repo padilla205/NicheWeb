@@ -51,7 +51,7 @@ export function TopBar() {
         </Link>
         {searching && <BackButton />}
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 max-md:gap-2">
           {searching ? (
             <SearchField />
           ) : (
@@ -62,7 +62,7 @@ export function TopBar() {
             </motion.div>
           )}
 
-          <div className={cn('flex shrink-0 items-center gap-1', searching && 'hidden md:flex')}>
+          <div className={cn('flex shrink-0 items-center gap-1 max-md:gap-2', searching && 'hidden md:flex')}>
             <NotificationBell />
             <NavLink
               to="/chat"

@@ -135,8 +135,8 @@ export function MobileNav() {
                   onClick={(event) => dragged.current && event.preventDefault()}
                   draggable={false}
                   className={cn(
-                    'flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[10px] outline-none select-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-95',
-                    shown ? 'font-semibold text-neutral-950 dark:text-white' : 'font-medium text-neutral-400 dark:text-neutral-500',
+                    'flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] outline-none select-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-95',
+                    shown ? 'font-semibold text-neutral-950 dark:text-white' : 'font-medium text-neutral-500 dark:text-neutral-400',
                   )}
                 >
                   {isProfile ? (
