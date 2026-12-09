@@ -1,10 +1,11 @@
-import { ArrowLeft, ChevronRight, FileText, LogOut, Moon, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, ChevronRight, FileText, LogOut, MessageSquareText, Moon, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PageTitle } from '@/components/PageTitle'
 import { Button } from '@/components/ui/button'
 import { useSignOut } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
+import { CONTACT_EMAIL } from '@/pages/legal/LegalPage'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 
 const rowClass =
@@ -61,6 +62,21 @@ export function MoreOptionsPage() {
         </button>
       </section>
 
+      {/* Beta: un correo ya con asunto y preguntas, para que reportar un error sea rapido */}
+      <section aria-labelledby="ayuda" className="flex flex-col gap-1 rounded-2xl border bg-card p-1.5">
+        <h2 id="ayuda" className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
+          Ayuda
+        </h2>
+        <a href={feedbackLink()} className={rowClass}>
+          <MessageSquareText className="size-4 text-muted-foreground" />
+          <span className="flex flex-1 flex-col">
+            Enviar comentarios
+            <span className="text-xs font-normal text-muted-foreground">Cuentanos un error o una idea</span>
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </a>
+      </section>
+
       <section aria-labelledby="legal" className="flex flex-col gap-1 rounded-2xl border bg-card p-1.5">
         <h2 id="legal" className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
           Legal
@@ -91,4 +107,19 @@ export function MoreOptionsPage() {
       <DeleteAccountDialog open={deleting} onClose={() => setDeleting(false)} />
     </div>
   )
+}
+
+// Correo para comentarios con el celular o navegador, para poder reproducir el error
+function feedbackLink() {
+  const body = [
+    'Que paso o que idea tienes:',
+    '',
+    '',
+    'En que pantalla estabas:',
+    '',
+    '',
+    '---',
+    `Dispositivo: ${navigator.userAgent}`,
+  ].join('\n')
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Comentarios de la beta de Niche')}&body=${encodeURIComponent(body)}`
 }

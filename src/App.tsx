@@ -22,12 +22,15 @@ import { WelcomePage } from '@/pages/welcome/WelcomePage'
 import { WelcomeLegalLayout } from '@/pages/welcome/WelcomeLegalLayout'
 import { useSession } from '@/hooks/useAuth'
 import { SplashScreen } from '@/components/SplashScreen'
+import { UpdatePrompt } from '@/components/UpdatePrompt'
 import { SearchPage } from '@/pages/search/SearchPage'
 import { UserProfilePage } from '@/pages/profile/UserProfilePage'
 
 function App() {
   return (
     <BrowserRouter>
+      {/* Aviso de version nueva, en cualquier pantalla */}
+      <UpdatePrompt />
       <Routes>
         <Route path="login" element={<LoginPage />} />
         <Route path="nueva-contrasena" element={<NewPasswordPage />} />
