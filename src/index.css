@@ -97,25 +97,26 @@
 .dark {
     /* Paleta "Blanco y negro" (prueba) - modo oscuro: casi negro (#0B0B0B, antes negro puro), tarjetas gris translucido
        (blanco al 9% = #171717), lineas al 13% y texto gris #9A9A9A */
-    /* Niveles: fondo negro puro < tarjetas #141414 < ventanas #1A1A1A < botones #222 < pastillas #2A2A2A */
-    --background: #000000;
+    /* Fondo gris oscuro; el negro queda solo en las tarjetas, ventanas y botones que van encima.
+       Pastillas, hover y skeletons en un gris mas claro (#333) para que se vean sobre los dos */
+    --background: #1E1E1E;
     --foreground: #FFFFFF;
-    --card: #141414;
+    --card: #000000;
     --card-foreground: #FFFFFF;
-    --popover: #1A1A1A;
+    --popover: #0A0A0A;
     --popover-foreground: #FFFFFF;
     --primary: #FFFFFF;
     --primary-foreground: #000000;
     /* Superficie elevada: fondos suaves, hover, pastillas y skeletons */
-    --secondary: #2A2A2A;
+    --secondary: #333333;
     --secondary-foreground: #FFFFFF;
-    --muted: #2A2A2A;
+    --muted: #333333;
     --muted-foreground: #9A9A9A;
-    --accent: #2A2A2A;
+    --accent: #333333;
     --accent-foreground: #FFFFFF;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: #212121;
-    --input: #2E2E2E;
+    --border: #2E2E2E;
+    --input: #383838;
     --ring: #8E8E8E;
     --editorial: #FFFFFF;
     --editorial-foreground: #000000;
@@ -124,11 +125,11 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: #000000;
+    --sidebar: #1E1E1E;
     --sidebar-foreground: #FFFFFF;
     --sidebar-primary: #FFFFFF;
     --sidebar-primary-foreground: #000000;
-    --sidebar-accent: #262626;
+    --sidebar-accent: #333333;
     --sidebar-accent-foreground: #FFFFFF;
     --sidebar-border: #212121;
     --sidebar-ring: #8E8E8E;
@@ -266,16 +267,16 @@
 .dark {
   --cer-edge: rgb(255 255 255 / 0.07);
   --cer-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 30px -14px rgb(0 0 0 / 0.9);
-  --cer-raised: #222222;
-  --cer-raised-hover: #2a2a2a;
+  --cer-raised: #000000;
+  --cer-raised-hover: #141414;
   --cer-raised-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 14px -8px rgb(0 0 0 / 0.9);
   --cer-main: linear-gradient(180deg, #ffffff, #cfcfcf);
   --cer-main-hover: linear-gradient(180deg, #ffffff, #e0e0e0);
   --cer-main-edge: #e6e6e6;
   --cer-main-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 18px -8px rgb(255 255 255 / 0.18);
-  --cer-field: #121212;
+  --cer-field: #0d0d0d;
   --cer-field-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
-  --cer-nav: rgb(30 30 30 / 0.88);
+  --cer-nav: rgb(0 0 0 / 0.88);
   --cer-nav-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 28px -10px rgb(0 0 0 / 0.95);
   --cer-topbar-shadow: 0 6px 16px -12px rgb(0 0 0 / 0.9);
 }
