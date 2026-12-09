@@ -1,4 +1,5 @@
 import { LogOut, Plus, Sparkles, Store } from 'lucide-react'
+import { MotionConfig, motion } from 'motion/react'
 import { Link, NavLink } from 'react-router'
 import { useSignOut } from '@/hooks/useAuth'
 import { sections } from '@/lib/sections'
@@ -14,24 +15,39 @@ export function SideNav() {
       aria-label="Secciones"
       className="side-nav-ceramic sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 border-l-2 p-3 md:block"
     >
-      <ul className="flex flex-col gap-1">
-        {sections.map(({ path, label, icon: Icon }) => (
-          <li key={path}>
-            <NavLink
-              to={path}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground',
-                  isActive && 'bg-accent text-foreground',
-                )
-              }
-            >
-              <Icon className="size-4" />
-              {label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+      {/* La pastilla de la seccion elegida es una sola: al elegir otra se desliza hasta ella */}
+      <MotionConfig reducedMotion="user">
+        <ul className="flex flex-col gap-1">
+          {sections.map(({ path, label, icon: Icon }) => (
+            <li key={path}>
+              <NavLink
+                to={path}
+                className={({ isActive }) =>
+                  cn(
+                    'relative flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground',
+                    isActive && 'text-foreground',
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="side-nav-active"
+                        transition={{ type: 'spring', visualDuration: 0.3, bounce: 0.15 }}
+                        style={{ borderRadius: 999 }}
+                        className="side-nav-pill absolute inset-0"
+                      />
+                    )}
+                    <Icon className="relative size-4" />
+                    <span className="relative">{label}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </MotionConfig>
 
       {/* Atajos, solo en escritorio grande: llevan a funciones que ya existen */}
       <div className="mt-6 hidden border-t pt-4 lg:block">

@@ -391,8 +391,8 @@
 .side-nav-ceramic {
   border-color: transparent;
 }
-.side-nav-ceramic a[aria-current="page"] {
-  border-radius: 9999px;
+/* Pastilla que se desliza a la seccion elegida (ver SideNav): blanca en claro, negra en oscuro */
+.side-nav-pill {
   background-color: var(--cer-raised);
   box-shadow: var(--cer-raised-shadow);
 }
