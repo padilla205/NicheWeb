@@ -1,11 +1,8 @@
-import { Lock, LockOpen, Plus, Save, Shuffle } from 'lucide-react'
+import { Save, Shuffle } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { ChoicePill } from '@/components/ChoicePill'
-import { OutfitBoard } from '@/components/OutfitBoard'
 import { Button } from '@/components/ui/button'
-import { type ClosetItem, type Season, seasons } from '@/lib/clothing'
+import type { ClosetItem, Season } from '@/lib/clothing'
 import {
   comboKey,
   generateOutfit,
@@ -15,14 +12,13 @@ import {
   type OutfitSlot,
   slotLabels,
   slotOf,
+  slotPool,
   type weatherSuggestion,
 } from '@/lib/outfits'
-import { cn } from '@/lib/utils'
+import { OutfitPieceCard } from './OutfitPieceCard'
+import { OutfitSettings } from './OutfitSettings'
 import { SaveOutfitDialog } from './SaveOutfitDialog'
 import { REEL_SECONDS, REEL_STAGGER_SECONDS, SlotReel } from './SlotReel'
-import { WeatherCard } from './WeatherCard'
-
-const optionalSlots: OptionalSlot[] = ['cabeza', 'chamarra', 'accesorio']
 
 type OutfitGeneratorProps = {
   items: ClosetItem[]
@@ -123,98 +119,106 @@ export function OutfitGenerator({ items, savedKeys }: OutfitGeneratorProps) {
     setLocked(locked.includes(slot) ? locked.filter((s) => s !== slot) : [...locked, slot])
   }
 
+  // Cambia una sola prenda por la anterior o la siguiente de su lugar (con la temporada elegida)
+  function changePiece(slot: OutfitSlot, direction: -1 | 1) {
+    const pool = slotPool(items, slot, selectedSeasons)
+    if (pool.length < 2) return
+    const index = pool.findIndex((item) => item.id === pieces[slot]?.id)
+    const next = { ...pieces, [slot]: pool[(index + direction + pool.length) % pool.length] }
+    seen.current.add(comboKey(next))
+    setPieces(next)
+    setRepeated(false)
+  }
+
   const main: OutfitSlot[] = pieces.completo ? ['completo'] : ['arriba', 'abajo']
   const slots: OutfitSlot[] = [...main, 'zapatos', ...optional]
   const missing = missingSlots(items, optional)
   const chosen = Object.values(pieces)
 
   return (
-    // Celular: el outfit primero, luego las opciones, y los botones pegados abajo para tenerlos a la mano.
-    // Escritorio: el outfit a la izquierda; opciones y botones a la derecha (mismo orden que en celular)
+    // Celular: las prendas como renglones de una tienda y los botones pegados abajo; los ajustes en
+    // una ventana. Escritorio: las prendas a la izquierda; ajustes y botones a la derecha
     <section
       aria-label="Generador de outfits"
-      className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8"
+      className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10"
     >
-      <div className="mx-auto w-full max-w-md rounded-3xl border bg-card lg:row-span-2">
-        <OutfitBoard
-          pieces={pieces}
-          slots={slots}
-          renderPiece={(slot) => {
-            const item = pieces[slot]
-            const order = spin.slots.indexOf(slot)
-            if (!item || order === -1) return null
-            return (
-              <SlotReel
-                key={`${spin.round}-${slot}`}
-                item={item}
-                pool={items.filter((candidate) => slotOf(candidate.type) === slot)}
-                order={order}
-              />
-            )
-          }}
-          renderControl={(slot) =>
-            pieces[slot] && (
-              <button
-                type="button"
-                onClick={() => toggleLock(slot)}
-                aria-pressed={locked.includes(slot)}
-                aria-label={locked.includes(slot) ? `Desbloquear ${slotLabels[slot]}` : `Bloquear ${slotLabels[slot]}`}
-                className={cn(
-                  'touch-target absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  locked.includes(slot) ? 'bg-primary text-primary-foreground' : 'bg-background/85 text-foreground',
-                )}
-              >
-                {locked.includes(slot) ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
-              </button>
-            )
-          }
-          renderEmpty={(slot) => (
-            <Link to="/closet" className="p-2 text-center text-[11px] text-muted-foreground hover:underline">
-              {missing.includes(slot) ? `Agrega ${slotLabels[slot].toLowerCase()} a tu closet` : 'Sin prendas de esta temporada'}
-            </Link>
-          )}
-        />
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <WeatherCard onSuggest={suggestForWeather} />
-        <div className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Temporada</h2>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {seasons.map(({ value, label }) => (
-              <ChoicePill key={value} active={selectedSeasons.includes(value)} onClick={() => toggleSeason(value)}>
-                {label}
-              </ChoicePill>
-            ))}
+      <div className="flex w-full flex-col gap-2.5 lg:row-span-2">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight">Tu outfit</h2>
+          <div className="lg:hidden">
+            <OutfitSettings
+              selectedSeasons={selectedSeasons}
+              onToggleSeason={toggleSeason}
+              optional={optional}
+              onToggleOptional={toggleOptional}
+              onWeather={suggestForWeather}
+            />
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Agregar al outfit</h2>
-          <div className="flex flex-wrap gap-2">
-            {optionalSlots.map((slot) => (
-              <ChoicePill key={slot} active={optional.includes(slot)} onClick={() => toggleOptional(slot)}>
-                {!optional.includes(slot) && <Plus />}
-                {slotLabels[slot]}
-              </ChoicePill>
-            ))}
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground">Toca el candado de una prenda para dejarla fija al generar.</p>
+        {slots.map((slot) => {
+          const item = pieces[slot]
+          const pool = slotPool(items, slot, selectedSeasons)
+          const order = spin.slots.indexOf(slot)
+          return (
+            <OutfitPieceCard
+              key={slot}
+              slot={slot}
+              item={item}
+              index={pool.findIndex((candidate) => candidate.id === item?.id)}
+              total={pool.length}
+              locked={locked.includes(slot)}
+              onToggleLock={() => toggleLock(slot)}
+              onChange={(direction) => changePiece(slot, direction)}
+              reel={
+                item && order !== -1 ? (
+                  <SlotReel
+                    key={`${spin.round}-${slot}`}
+                    item={item}
+                    pool={items.filter((candidate) => slotOf(candidate.type) === slot)}
+                    order={order}
+                  />
+                ) : null
+              }
+              emptyText={
+                missing.includes(slot) ? `Agrega ${slotLabels[slot].toLowerCase()} a tu closet` : 'Sin prendas de esta temporada'
+              }
+            />
+          )
+        })}
+        <p className="px-1 text-xs text-muted-foreground">
+          Desliza una prenda o usa las flechas para cambiarla. El candado la deja fija al generar.
+        </p>
         {repeated && (
-          <p className="text-sm text-muted-foreground">
+          <p className="px-1 text-sm text-muted-foreground">
             Ya salieron todas las combinaciones posibles; esta se repite. Agrega mas prendas o quita candados.
           </p>
         )}
       </div>
 
-      {/* En celular y tableta se quedan pegados abajo (arriba de la barra de navegacion del celular) */}
-      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] flex justify-center gap-2 md:bottom-4 lg:static lg:col-start-2 lg:justify-start">
-        <div className="flex gap-2 rounded-full border bg-background/95 p-1.5 shadow-lg lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-          <Button className="rounded-full" onClick={() => generate()} disabled={items.length === 0 || spin.slots.length > 0}>
+      {/* Escritorio: ajustes a la vista */}
+      <div className="hidden min-w-0 flex-col gap-5 lg:flex">
+        <OutfitSettings
+          selectedSeasons={selectedSeasons}
+          onToggleSeason={toggleSeason}
+          optional={optional}
+          onToggleOptional={toggleOptional}
+          onWeather={suggestForWeather}
+        />
+      </div>
+
+      {/* Como en una tienda: Generar grande en negro y Guardar en blanco, pegados abajo en celular */}
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[1] md:bottom-4 lg:static lg:col-start-2">
+        <div className="flex gap-2 rounded-full bg-background/90 p-1.5 backdrop-blur-md lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <Button
+            size="lg"
+            className="h-12 flex-1 rounded-full text-base"
+            onClick={() => generate()}
+            disabled={items.length === 0 || spin.slots.length > 0}
+          >
             <Shuffle />
             Generar outfit
           </Button>
-          <Button variant="outline" className="rounded-full" onClick={() => setSaving(true)} disabled={chosen.length < 2}>
+          <Button size="lg" variant="outline" className="h-12 rounded-full px-5" onClick={() => setSaving(true)} disabled={chosen.length < 2}>
             <Save />
             Guardar
           </Button>

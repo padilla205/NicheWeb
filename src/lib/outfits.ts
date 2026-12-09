@@ -69,6 +69,15 @@ export function comboKey(pieces: OutfitPieces) {
     .join('|')
 }
 
+// Prendas que pueden ir en un lugar con las temporadas elegidas (una prenda sin temporada sirve para todas)
+export function slotPool(items: ClosetItem[], slot: OutfitSlot, seasons: Season[]) {
+  return items.filter(
+    (item) =>
+      slotOf(item.type) === slot &&
+      (seasons.length === 0 || item.seasons.length === 0 || item.seasons.some((s) => seasons.includes(s))),
+  )
+}
+
 function pick<T>(list: T[]) {
   return list[Math.floor(Math.random() * list.length)]
 }
@@ -85,10 +94,7 @@ type GenerateOptions = {
 // Arma un outfit al azar: una prenda por lugar, respeta las bloqueadas y la temporada, y
 // busca una combinacion nueva. repeated = true si ya no quedaba ninguna sin repetir
 export function generateOutfit({ items, seasons, optional, locked, seen }: GenerateOptions) {
-  // Una prenda sin temporada sirve para todas
-  const fits = (item: ClosetItem) =>
-    seasons.length === 0 || item.seasons.length === 0 || item.seasons.some((s) => seasons.includes(s))
-  const pool = (slot: OutfitSlot) => items.filter((item) => slotOf(item.type) === slot && fits(item))
+  const pool = (slot: OutfitSlot) => slotPool(items, slot, seasons)
 
   function once(): OutfitPieces {
     const pieces: OutfitPieces = {}
