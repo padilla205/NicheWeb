@@ -1,10 +1,12 @@
 import { Flag, Pencil, Plus, Settings } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { CircleAction } from '@/components/CircleAction'
 import { MorphButton } from '@/components/MorphButton'
 import { Button } from '@/components/ui/button'
 import { useProfile } from '@/hooks/useProfile'
 import { useIsAdmin } from '@/hooks/useReports'
+import { mobileHeroClass } from '@/lib/styles'
 import { PublishPostDialog } from '@/pages/feed/PublishPostDialog'
 import { EditProfileDialog } from './EditProfileDialog'
 import { FollowStats } from './FollowStats'
@@ -19,10 +21,25 @@ export function ProfileHeader() {
   const closeEdit = useCallback(() => setEditOrigin(null), [])
   const [publishOrigin, setPublishOrigin] = useState<HTMLElement | null>(null)
   const closePublish = useCallback(() => setPublishOrigin(null), [])
+  const navigate = useNavigate()
 
   return (
     <>
-      <header className="flex flex-col items-center gap-3 text-center">
+      {/* Celular: todo en la cabecera negra, con los botones como atajos en circulo */}
+      <header className={mobileHeroClass}>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <ProfileSummary profile={profile} />
+          <FollowStats userId={profile.id} />
+        </div>
+        <div className="mt-6 flex justify-center gap-4">
+          <CircleAction icon={Plus} label="Publicar" hidden={publishOrigin !== null} iconTurn={90} onClick={(event) => setPublishOrigin(event.currentTarget)} />
+          <CircleAction icon={Pencil} label="Editar" hidden={editOrigin !== null} onClick={(event) => setEditOrigin(event.currentTarget)} />
+          <CircleAction icon={Settings} label="Ajustes" onClick={() => navigate('/mas-opciones')} />
+          {isAdmin && <CircleAction icon={Flag} label="Reportes" onClick={() => navigate('/reportes')} />}
+        </div>
+      </header>
+
+      <header className="flex flex-col items-center gap-3 text-center max-md:hidden">
         <ProfileSummary profile={profile} />
         <FollowStats userId={profile.id} />
 
