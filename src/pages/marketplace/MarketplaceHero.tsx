@@ -26,7 +26,7 @@ export function MarketplaceHero(props: MarketplaceHeroProps) {
 
   return (
     <div className={mobileHeroClass}>
-      <h1 className="text-[28px] font-semibold tracking-tight">Marketplace</h1>
+      <h1 className="text-[32px] leading-tight font-bold tracking-tight">Marketplace</h1>
       <p className="text-sm text-muted-foreground">
         {location ? `Ventas cerca de ${getCityLabel(location)}` : 'Compra y vende ropa en persona'}
       </p>

@@ -38,7 +38,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         )}
         <div className="flex flex-col gap-0.5 p-3">
           <p className="flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-lg font-semibold md:text-base">{formatPrice(listing.price)}</span>
+            <span className="text-xl font-bold tracking-tight tabular-nums md:text-lg">{formatPrice(listing.price)}</span>
             {/* Rebajada: el precio de antes tachado */}
             {listing.previousPrice && (
               <span className="text-xs text-muted-foreground line-through">{formatPrice(listing.previousPrice)}</span>

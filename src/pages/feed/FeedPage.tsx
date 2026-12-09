@@ -82,7 +82,7 @@ export function FeedPage() {
     <MotionConfig reducedMotion="user">
       {/* Celular: cabecera negra con el titulo y Destacados; crear se hace con el + de la barra */}
       <div className={mobileHeroClass}>
-        <h1 className="text-[28px] font-semibold tracking-tight">Feed</h1>
+        <h1 className="text-[32px] leading-tight font-bold tracking-tight">Feed</h1>
         <p className="mb-5 text-sm text-muted-foreground">Outfits de la comunidad</p>
         <FeaturedPosts featured={featured} secondsRemaining={secondsRemaining} onOpen={(id) => openPost(id, false)} />
       </div>

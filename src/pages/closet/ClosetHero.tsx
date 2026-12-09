@@ -28,7 +28,7 @@ export function ClosetHero({ filters, onFiltersChange, onAdd, addOpen }: ClosetH
       <div className="flex items-center gap-3">
         <UserAvatar user={profile} className="size-11 bg-[#1C1C1C] text-sm" />
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-semibold tracking-tight">Hola, {firstName}</h1>
+          <h1 className="truncate text-2xl font-bold tracking-tight">Hola, {firstName}</h1>
           <p className="text-sm text-white/60">Tu closet</p>
         </div>
       </div>

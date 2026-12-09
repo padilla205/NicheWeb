@@ -16,11 +16,11 @@ export function FollowStats({ userId }: { userId: string }) {
     <>
       <div className="flex items-center gap-4 text-sm">
         <button type="button" onClick={() => setOpen('followers')} className="rounded hover:underline">
-          <span className="font-semibold tabular-nums">{followers}</span>{' '}
+          <span className="text-base font-bold tabular-nums">{followers}</span>{' '}
           <span className="text-muted-foreground">{followers === 1 ? 'seguidor' : 'seguidores'}</span>
         </button>
         <button type="button" onClick={() => setOpen('following')} className="rounded hover:underline">
-          <span className="font-semibold tabular-nums">{following}</span>{' '}
+          <span className="text-base font-bold tabular-nums">{following}</span>{' '}
           <span className="text-muted-foreground">{following === 1 ? 'seguido' : 'seguidos'}</span>
         </button>
       </div>

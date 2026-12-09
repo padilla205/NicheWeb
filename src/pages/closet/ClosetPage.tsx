@@ -87,7 +87,7 @@ export function ClosetPage() {
         <div className="mb-6 flex items-center gap-4">
           <UserAvatar user={profile} className="size-14 text-lg" />
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold tracking-tight">Hola, {profile.name.split(' ')[0]}</h1>
+            <h1 className="truncate text-3xl font-bold tracking-tight">Hola, {profile.name.split(' ')[0]}</h1>
             <p className="text-sm text-muted-foreground">
               Tu closet
               {/* Solo en escritorio */}
