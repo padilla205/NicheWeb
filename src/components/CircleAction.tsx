@@ -65,7 +65,7 @@ export function CircleAction({
         ref={circle}
         className={cn(
           'relative flex size-14 items-center justify-center rounded-full ring-1 transition-[background-color,color,scale] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-white/60 motion-safe:group-active:scale-90',
-          active ? 'bg-white text-black ring-white' : 'bg-[#1C1C1C] text-white ring-white/10',
+          active ? 'bg-white text-black ring-white' : 'bg-black text-white ring-white/20',
         )}
       >
         {/* Al cambiar de icono (Publico / Privado) el nuevo entra girando y el viejo se va */}
