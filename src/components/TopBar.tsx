@@ -1,6 +1,6 @@
 import { ArrowLeft, MessageCircle, Search, X } from 'lucide-react'
 import { motion, MotionConfig } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { BrandMark } from '@/components/BrandMark'
 import { CyclingPlaceholder } from '@/components/CyclingPlaceholder'
@@ -21,7 +21,14 @@ export function TopBar() {
   const { pathname } = useLocation()
   const searching = pathname === '/buscar'
   // En las pantallas con cabecera negra la barra se funde con ella (solo celular)
-  const onHero = ['/closet', '/feed'].some((path) => pathname.startsWith(path))
+  const onHero = ['/closet', '/feed', '/marketplace', '/outfits', '/profile'].includes(pathname)
+  // Ultima pantalla fuera del chat: tocar Mensajes otra vez estando en el chat regresa a ella
+  const inChat = pathname.startsWith('/chat')
+  const beforeChat = useRef('/feed')
+  useEffect(() => {
+    if (!inChat) beforeChat.current = pathname
+  }, [inChat, pathname])
+  const navigate = useNavigate()
   // Los chats silenciados no suman
   const mutes = useChatMutes()
   const unread = Object.entries(useUnreadCounts()).reduce((sum, [chat, count]) => (mutes.has(chat) ? sum : sum + count), 0)
@@ -59,8 +66,14 @@ export function TopBar() {
             <NotificationBell />
             <NavLink
               to="/chat"
-              aria-label={unread ? `Mensajes, ${unread} sin leer` : 'Mensajes'}
-              title="Mensajes"
+              // Es un interruptor: si ya estas en el chat, lo cierra y te regresa a donde estabas
+              onClick={(event) => {
+                if (!inChat) return
+                event.preventDefault()
+                navigate(beforeChat.current)
+              }}
+              aria-label={inChat ? 'Cerrar mensajes' : unread ? `Mensajes, ${unread} sin leer` : 'Mensajes'}
+              title={inChat ? 'Cerrar mensajes' : 'Mensajes'}
               className={({ isActive }) => cn(topBarIconClass, isActive && 'bg-accent text-foreground')}
             >
               <MessageCircle aria-hidden="true" className="size-5" />
