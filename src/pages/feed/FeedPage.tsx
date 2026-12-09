@@ -80,10 +80,10 @@ export function FeedPage() {
   return (
     // Si el sistema pide menos movimiento, las animaciones del feed se reducen
     <MotionConfig reducedMotion="user">
-      {/* Celular: cabecera negra con el titulo y Destacados; crear se hace con el + de la barra */}
+      {/* Celular: cabecera negra con Destacados; el nombre de la seccion ya esta en la barra de abajo
+          (el titulo queda solo para lectores de pantalla). Crear se hace con el + de la barra */}
       <div className={mobileHeroClass}>
-        <h1 className="text-[32px] leading-tight font-bold tracking-tight">Feed</h1>
-        <p className="mb-5 text-sm text-muted-foreground">Outfits de la comunidad</p>
+        <h1 className="sr-only">Feed</h1>
         <FeaturedPosts featured={featured} secondsRemaining={secondsRemaining} onOpen={(id) => openPost(id, false)} />
       </div>
       {/* Sin ancho maximo: en pantallas grandes las columnas llenan el espacio en vez de dejar orillas

@@ -25,11 +25,11 @@ export function OutfitsPage() {
 
   return (
     <>
-    {/* Celular: cabecera negra con el titulo y atajos; el generador va en la hoja que sube encima */}
+    {/* Celular: cabecera negra con atajos (el nombre de la seccion ya esta en la barra de abajo); el
+        generador va en la hoja que sube encima */}
     <div className={mobileHeroClass}>
-      <h1 className="text-[32px] leading-tight font-bold tracking-tight">Outfits</h1>
-      <p className="text-sm text-muted-foreground">Arma tu look con tus prendas</p>
-      <div className="mt-6 flex gap-4">
+      <h1 className="sr-only">Outfits</h1>
+      <div className="mt-2 flex gap-4">
         <CircleAction icon={Shirt} label="Closet" onClick={() => navigate('/closet')} />
         <CircleAction
           icon={Bookmark}

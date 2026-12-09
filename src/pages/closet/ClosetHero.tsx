@@ -26,10 +26,9 @@ export function ClosetHero({ filters, onFiltersChange, onAdd, addOpen }: ClosetH
   return (
     <div className={mobileHeroClass}>
       <div className="flex items-center gap-3">
-        <UserAvatar user={profile} className="size-11 bg-[#1C1C1C] text-sm" />
+        <UserAvatar user={profile} className="size-11 bg-black text-sm ring-1 ring-white/20" />
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold tracking-tight">Hola, {firstName}</h1>
-          <p className="text-sm text-white/60">Tu closet</p>
         </div>
       </div>
       <div className="mt-6 flex justify-between">
