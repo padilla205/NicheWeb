@@ -55,7 +55,7 @@ export function TopBar() {
           {searching ? (
             <SearchField />
           ) : (
-            <motion.div layoutId={SEARCH_ID} transition={morph} style={{ borderRadius: 999 }}>
+            <motion.div layoutId={SEARCH_ID} transition={morph} style={{ borderRadius: 12 }}>
               <Link to="/buscar" aria-label="Buscar" title="Buscar" className={topBarIconClass}>
                 <Search aria-hidden="true" className="size-5" />
               </Link>

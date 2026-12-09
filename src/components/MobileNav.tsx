@@ -3,9 +3,11 @@ import { animate, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useSession } from '@/hooks/useAuth'
+import { useProfileQuery } from '@/hooks/useProfile'
 import { sections } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 import { AddItemDialog } from '@/pages/closet/AddItemDialog'
+import { UserAvatar } from '@/pages/feed/UserAvatar'
 import { PublishPostDialog } from '@/pages/feed/PublishPostDialog'
 import { CreateListingDialog } from '@/pages/marketplace/CreateListingDialog'
 
@@ -14,17 +16,18 @@ const SCROLL_THRESHOLD = 8
 // Cerca del inicio de la pagina la barra siempre se ve
 const TOP_ZONE = 64
 
-const morph = { type: 'spring', visualDuration: 0.3, bounce: 0.15 } as const
 const slide = { type: 'spring', visualDuration: 0.35, bounce: 0.2 } as const
 
 type Creating = 'item' | 'listing' | 'post'
 
-// Barra flotante de secciones para celular: una pastilla oscura con los iconos y, en la seccion
-// activa, su nombre dentro de una pastilla clara que se desliza y se estira de una a otra.
-// Al lado, un boton "+" para crear segun la seccion. Se esconde al bajar y vuelve al subir
+// Barra flotante de secciones para celular, con esquinas muy redondeadas: cada seccion con su icono
+// y su nombre chico debajo; la elegida en negro (blanco en modo oscuro) y las demas en gris. Perfil
+// lleva tu foto. Al lado, un boton "+" cuadrado para crear segun la seccion. Se esconde al bajar
+// y vuelve al subir
 export function MobileNav() {
   const { pathname } = useLocation()
   const session = useSession()
+  const profile = useProfileQuery().data
   const activeIndex = sections.findIndex((s) => pathname.startsWith(s.path))
   const navigate = useNavigate()
   // Mientras arrastras el dedo, la seccion que queda debajo (null si no estas arrastrando)
@@ -109,31 +112,21 @@ export function MobileNav() {
           onPan={(_, info) => setDragIndex(indexAt(info.point.x - window.scrollX))}
           onPanEnd={endDrag}
           style={{ touchAction: 'none' }}
-          className="liquid-glass nav-ceramic relative flex min-w-0 flex-1 items-center justify-between rounded-full p-1.5 text-white"
+          className="liquid-glass nav-ceramic relative flex min-w-0 flex-1 items-center justify-between rounded-[1.75rem] p-1 text-white"
         >
           {sections.map(({ path, label, shortLabel, icon: Icon }, i) => {
             const active = i === activeIndex
-            // Mientras arrastras solo se ven iconos, asi nada cambia de ancho bajo el dedo
-            const expanded = active && dragIndex === null
+            // La seccion elegida (o la que esta bajo el dedo al arrastrar) se ve en negro
+            const shown = i === shownIndex
+            const isProfile = path === '/profile' && profile
             return (
-              <motion.div
+              <div
                 key={path}
                 ref={(element) => {
                   itemRefs.current[i] = element
                 }}
-                layout
-                transition={morph}
-                className="relative"
+                className="flex-1"
               >
-                {/* La pastilla clara es una sola: se desliza a la seccion activa (o a la del dedo) */}
-                {i === shownIndex && (
-                  <motion.span
-                    layoutId="mobile-nav-active"
-                    transition={morph}
-                    style={{ borderRadius: 999 }}
-                    className="liquid-glass-pill absolute inset-0"
-                  />
-                )}
                 <Link
                   to={path}
                   aria-label={label}
@@ -142,25 +135,25 @@ export function MobileNav() {
                   onClick={(event) => dragged.current && event.preventDefault()}
                   draggable={false}
                   className={cn(
-                    'relative flex h-12 items-center justify-center gap-1.5 rounded-full outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:focus-visible:ring-white/40',
-                    expanded ? 'px-3.5' : 'w-11',
-                    // Los iconos sin elegir van en gris; la seccion elegida contrasta con su pastilla (carbon o perla)
-                    i === shownIndex ? 'text-white dark:text-black' : 'text-neutral-500 active:text-neutral-900 dark:text-neutral-400 dark:active:text-white',
+                    'flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[10px] outline-none select-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-95',
+                    shown ? 'font-semibold text-neutral-950 dark:text-white' : 'font-medium text-neutral-400 dark:text-neutral-500',
                   )}
                 >
-                  <Icon className="size-[22px] shrink-0" />
-                  {expanded && (
-                    <motion.span
-                      initial={{ opacity: 0, x: -4 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, delay: 0.08 }}
-                      className="text-sm font-medium whitespace-nowrap"
-                    >
-                      {shortLabel ?? label}
-                    </motion.span>
+                  {isProfile ? (
+                    // Tu foto, con un anillo cuando estas en tu perfil
+                    <UserAvatar
+                      user={profile}
+                      className={cn(
+                        'size-6 text-[10px] ring-offset-2 ring-offset-[var(--cer-raised)] transition-shadow duration-150',
+                        shown ? 'ring-2 ring-neutral-950 dark:ring-white' : 'ring-1 ring-neutral-300 dark:ring-neutral-700',
+                      )}
+                    />
+                  ) : (
+                    <Icon className="size-[22px] shrink-0" strokeWidth={shown ? 2.4 : 1.8} />
                   )}
+                  <span className="whitespace-nowrap">{shortLabel ?? label}</span>
                 </Link>
-              </motion.div>
+              </div>
             )
           })}
         </motion.nav>
@@ -191,7 +184,7 @@ export function MobileNav() {
                   }
             }
             className={cn(
-              'liquid-glass nav-ceramic-create relative flex size-14 shrink-0 items-center justify-center rounded-full text-white dark:text-black outline-none focus-visible:ring-3 focus-visible:ring-white/40',
+              'liquid-glass nav-ceramic-create relative flex size-16 shrink-0 items-center justify-center rounded-[1.5rem] text-white dark:text-black outline-none focus-visible:ring-3 focus-visible:ring-white/40',
               creating && 'pointer-events-none',
             )}
           >
