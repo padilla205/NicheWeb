@@ -54,7 +54,7 @@
     /* Paleta "Blanco y negro" - modo claro con estilo ceramica (prueba): fondo gris perla, tarjetas casi
        blancas que flotan. Antes: fondo #FFFFFF, tarjetas #F5F5F5 (ver git).
        Midnight Concrete: `git show main:src/index.css` */
-    --background: #ECECEC;
+    --background: #EEEEEE;
     --foreground: #000000;
     /* Niveles: fondo gris (#ECECEC) < tarjetas y ventanas blanco puro < botones blancos con sombra */
     --card: #FFFFFF;
@@ -239,46 +239,47 @@
   }
 }
 
-/* ---------- Estilo ceramica (prueba) ----------
-   Tarjetas que flotan con borde brillante y sombra suave; botones en forma de pastilla; el
-   principal con brillo (carbon en claro, perla en oscuro); los secundarios flotando sobre el fondo.
-   Los colores de cada modo estan en las variables --cer-*; para quitarlo basta borrar este bloque
-   y regresar los colores de :root y .dark.
+/* ---------- Estilo plano ----------
+   Como una tienda de ropa: fondo gris suave, tarjetas lisas que resaltan sobre el (blancas en claro,
+   negras en oscuro), sin brillos ni sombras pesadas, para que las fotos de las prendas sean lo que
+   destaca. Boton principal solido (negro en claro, blanco en oscuro); secundarios gris claro.
+   Antes era "ceramica" (sombras y brillos): ver git.
    Las pastillas de opciones elegidas (data-choice, ver ChoicePill) conservan su fondo solido.
    Los botones se reconocen por data-variant (lo pone ui/button.tsx): data-slot no sirve porque
    los menus que abren un boton lo cambian */
 :root {
-  --cer-edge: rgb(255 255 255 / 0.9);
-  --cer-card-shadow: 0 12px 28px -16px rgb(0 0 0 / 0.22), 0 2px 6px -3px rgb(0 0 0 / 0.08);
-  --cer-raised: #ffffff;
-  --cer-raised-hover: #ffffff;
-  --cer-raised-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.06);
-  --cer-main: linear-gradient(180deg, #4a4a4a, #1c1c1c);
-  --cer-main-hover: linear-gradient(180deg, #575757, #262626);
-  --cer-main-edge: #1c1c1c;
-  --cer-main-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 16px -8px rgb(0 0 0 / 0.5);
-  --cer-field: #f9f9f9;
-  --cer-field-shadow: inset 0 1px 3px rgb(0 0 0 / 0.07);
-  --cer-nav: rgb(251 251 251 / 0.85);
-  --cer-nav-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.28), 0 2px 6px -3px rgb(0 0 0 / 0.1);
-  --cer-topbar-shadow: 0 6px 16px -14px rgb(0 0 0 / 0.35);
+  --cer-edge: transparent;
+  --cer-card-shadow: none;
+  /* Botones secundarios y de icono: gris claro, con una linea finita para verse tambien sobre blanco */
+  --cer-raised: #f2f2f2;
+  --cer-raised-hover: #e8e8e8;
+  --cer-raised-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04);
+  --cer-main: linear-gradient(#111111, #111111);
+  --cer-main-hover: linear-gradient(#2b2b2b, #2b2b2b);
+  --cer-main-edge: #111111;
+  --cer-main-shadow: none;
+  --cer-field: #ffffff;
+  --cer-field-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  /* La barra de abajo flota: necesita una sombra suave para separarse de lo que pasa debajo */
+  --cer-nav: rgb(255 255 255 / 0.92);
+  --cer-nav-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(0 0 0 / 0.04);
+  --cer-topbar-shadow: none;
 }
-/* En oscuro: grafito. El brillo va en el borde de arriba (luz que cae) y la sombra es mas profunda */
 .dark {
-  --cer-edge: rgb(255 255 255 / 0.07);
-  --cer-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 30px -14px rgb(0 0 0 / 0.9);
-  --cer-raised: #000000;
-  --cer-raised-hover: #141414;
-  --cer-raised-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 14px -8px rgb(0 0 0 / 0.9);
-  --cer-main: linear-gradient(180deg, #ffffff, #cfcfcf);
-  --cer-main-hover: linear-gradient(180deg, #ffffff, #e0e0e0);
-  --cer-main-edge: #e6e6e6;
-  --cer-main-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 18px -8px rgb(255 255 255 / 0.18);
-  --cer-field: #0d0d0d;
-  --cer-field-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
-  --cer-nav: rgb(0 0 0 / 0.88);
-  --cer-nav-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 28px -10px rgb(0 0 0 / 0.95);
-  --cer-topbar-shadow: 0 6px 16px -12px rgb(0 0 0 / 0.9);
+  --cer-edge: rgb(255 255 255 / 0.06);
+  --cer-card-shadow: none;
+  --cer-raised: #2a2a2a;
+  --cer-raised-hover: #333333;
+  --cer-raised-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --cer-main: linear-gradient(#ffffff, #ffffff);
+  --cer-main-hover: linear-gradient(#e6e6e6, #e6e6e6);
+  --cer-main-edge: #ffffff;
+  --cer-main-shadow: none;
+  --cer-field: #000000;
+  --cer-field-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --cer-nav: rgb(0 0 0 / 0.9);
+  --cer-nav-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --cer-topbar-shadow: none;
 }
 .bg-card.border {
   border-color: var(--cer-edge);
@@ -338,6 +339,13 @@
 .topbar-icon:hover {
   background-color: var(--cer-raised-hover);
 }
+/* En claro la barra de arriba es gris: sus iconos van en blanco para resaltar */
+:root:not(.dark) .topbar-icon {
+  background-color: #ffffff;
+}
+:root:not(.dark) .topbar-icon:hover {
+  background-color: #f5f5f5;
+}
 /* En celular no se ven las barras de desplazamiento (la pagina y las filas que se deslizan de lado,
    como los filtros y Destacados); se sigue pudiendo deslizar igual */
 @media (max-width: 767px) {
@@ -355,23 +363,18 @@
     color: #ffffff;
     box-shadow: none;
   }
-  .topbar-hero .topbar-icon {
+  /* :root para ganarle a los iconos blancos del modo claro */
+  :root .topbar-hero .topbar-icon {
     background-color: #1c1c1c;
     color: #ffffff;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   }
 }
-/* Hoja blanca que sube sobre la cabecera negra (celular, modo claro): adentro las tarjetas y el
-   buscador son cuadritos gris claro, planos, sin borde ni sombra */
+/* Hoja que sube sobre la cabecera negra (celular, modo claro): gris suave con las tarjetas blancas */
 @media (max-width: 767px) {
   :root:not(.dark) .sheet {
-    --background: #ffffff;
-    --card: #f2f2f2;
-    --muted: #e6e6e6;
-    --cer-edge: transparent;
-    --cer-card-shadow: none;
-    --cer-field: #f2f2f2;
-    --cer-field-shadow: none;
+    --background: #eeeeee;
+    --card: #ffffff;
   }
 }
 .side-nav-ceramic {
