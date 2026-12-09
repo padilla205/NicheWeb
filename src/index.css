@@ -54,7 +54,7 @@
     /* Paleta "Blanco y negro" - modo claro con estilo ceramica (prueba): fondo gris perla, tarjetas casi
        blancas que flotan. Antes: fondo #FFFFFF, tarjetas #F5F5F5 (ver git).
        Midnight Concrete: `git show main:src/index.css` */
-    --background: #EEEEEE;
+    --background: #F4F4F4;
     --foreground: #000000;
     /* Niveles: fondo gris (#ECECEC) < tarjetas y ventanas blanco puro < botones blancos con sombra */
     --card: #FFFFFF;
@@ -99,7 +99,7 @@
        (blanco al 9% = #171717), lineas al 13% y texto gris #9A9A9A */
     /* Fondo gris oscuro; el negro queda solo en las tarjetas, ventanas y botones que van encima.
        Pastillas, hover y skeletons en un gris mas claro (#333) para que se vean sobre los dos */
-    --background: #1E1E1E;
+    --background: #2C2C2C;
     --foreground: #FFFFFF;
     --card: #000000;
     --card-foreground: #FFFFFF;
@@ -108,15 +108,15 @@
     --primary: #FFFFFF;
     --primary-foreground: #000000;
     /* Superficie elevada: fondos suaves, hover, pastillas y skeletons */
-    --secondary: #333333;
+    --secondary: #3D3D3D;
     --secondary-foreground: #FFFFFF;
-    --muted: #333333;
+    --muted: #3D3D3D;
     --muted-foreground: #9A9A9A;
-    --accent: #333333;
+    --accent: #3D3D3D;
     --accent-foreground: #FFFFFF;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: #2E2E2E;
-    --input: #383838;
+    --border: #3A3A3A;
+    --input: #444444;
     --ring: #8E8E8E;
     --editorial: #FFFFFF;
     --editorial-foreground: #000000;
@@ -125,11 +125,11 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: #1E1E1E;
+    --sidebar: #2C2C2C;
     --sidebar-foreground: #FFFFFF;
     --sidebar-primary: #FFFFFF;
     --sidebar-primary-foreground: #000000;
-    --sidebar-accent: #333333;
+    --sidebar-accent: #3D3D3D;
     --sidebar-accent-foreground: #FFFFFF;
     --sidebar-border: #212121;
     --sidebar-ring: #8E8E8E;
@@ -367,7 +367,7 @@
 /* Hoja que sube sobre la cabecera negra (celular, modo claro): gris suave con las tarjetas blancas */
 @media (max-width: 767px) {
   :root:not(.dark) .sheet {
-    --background: #eeeeee;
+    --background: #f4f4f4;
     --card: #ffffff;
   }
 }
