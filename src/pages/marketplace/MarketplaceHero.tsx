@@ -17,14 +17,13 @@ type MarketplaceHeroProps = {
   createOpen: boolean
 }
 
-// Cabecera negra del marketplace en celular: una fila de atajos en circulos.
+// Cabecera negra del marketplace en celular: titulo y una fila de atajos en circulos.
 // Debajo, las ventas van en una hoja que sube encima de ella (ver MarketplacePage)
 export function MarketplaceHero(props: MarketplaceHeroProps) {
   return (
     <div className={mobileHeroClass}>
-      {/* El nombre de la seccion ya esta en la barra de abajo: aqui solo para lectores de pantalla */}
-      <h1 className="sr-only">Marketplace</h1>
-      <div className="mt-2 flex justify-between">
+      <h1 className="text-[32px] leading-tight font-bold tracking-tight">Marketplace</h1>
+      <div className="mt-4 flex justify-between">
         <CircleAction icon={Plus} label="Vender" hidden={props.createOpen} iconTurn={90} onClick={(event) => props.onCreate(event.currentTarget)} />
         <MarketplaceFilters value={props.filters} onChange={props.onFiltersChange} sizes={props.sizes} brands={props.brands} circle />
         <LocationButton circle />
