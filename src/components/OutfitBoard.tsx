@@ -5,7 +5,7 @@ import { type OutfitPieces, type OutfitSlot, slotLabels } from '@/lib/outfits'
 import { cn } from '@/lib/utils'
 
 // Lugar de cada prenda en el tablero, como un outfit acomodado sobre la mesa:
-// la gorra arriba, la chamarra a la izquierda, lo de arriba/abajo/zapatos al centro y el accesorio a la derecha
+// la gorra arriba, la chamarra a la izquierda, lo de arriba/abajo/zapatos al centro y a la derecha el accesorio con la bolsa debajo
 const area: Record<OutfitSlot, string> = {
   cabeza: 'col-start-2 row-start-1 w-1/2 justify-self-center',
   chamarra: 'col-start-1 row-start-2 row-span-2 self-center',
@@ -14,6 +14,7 @@ const area: Record<OutfitSlot, string> = {
   abajo: 'col-start-2 row-start-3',
   zapatos: 'col-start-2 row-start-4 w-3/4 justify-self-center',
   accesorio: 'col-start-3 row-start-2 row-span-2 self-center',
+  bolsa: 'col-start-3 row-start-4',
 }
 
 type OutfitBoardProps = {

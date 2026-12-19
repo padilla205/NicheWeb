@@ -2,10 +2,10 @@ import type { ClosetItem, ClothingType, Season } from '@/lib/clothing'
 import type { FeedUser } from '@/lib/feed'
 
 // Lugar de cada prenda en el outfit. "completo" (vestido, jumpsuit...) cubre arriba y abajo
-export type OutfitSlot = 'cabeza' | 'chamarra' | 'arriba' | 'completo' | 'abajo' | 'zapatos' | 'accesorio'
+export type OutfitSlot = 'cabeza' | 'chamarra' | 'arriba' | 'completo' | 'abajo' | 'zapatos' | 'bolsa' | 'accesorio'
 
 // Los que se pueden agregar o quitar; los demas siempre van
-export type OptionalSlot = 'cabeza' | 'chamarra' | 'accesorio'
+export type OptionalSlot = 'cabeza' | 'chamarra' | 'bolsa' | 'accesorio'
 
 export const slotLabels: Record<OutfitSlot, string> = {
   cabeza: 'Cabeza',
@@ -14,6 +14,7 @@ export const slotLabels: Record<OutfitSlot, string> = {
   completo: 'Completo',
   abajo: 'Abajo',
   zapatos: 'Zapatos',
+  bolsa: 'Bolsa o mochila',
   accesorio: 'Accesorio',
 }
 
@@ -37,9 +38,11 @@ const slotTypes: Record<OutfitSlot, readonly ClothingType[]> = {
     'tenis', 'tacos-futbol', 'zapatos', 'mocasines', 'tacones', 'flats', 'plataformas', 'alpargatas', 'botas',
     'botines', 'botas-vaqueras', 'botas-lluvia', 'sandalias', 'chanclas', 'pantuflas',
   ],
+  // Aparte de los accesorios, para poder llevar mochila y ademas lentes o reloj
+  bolsa: ['bolsas', 'mochilas', 'carteras', 'rinoneras'],
   accesorio: [
-    'cinturones', 'bufandas', 'panuelos', 'guantes', 'corbatas', 'bolsas', 'mochilas', 'lentes-sol', 'lentes',
-    'relojes', 'collares', 'pulseras', 'aretes', 'anillos', 'carteras', 'rinoneras', 'tirantes',
+    'cinturones', 'bufandas', 'panuelos', 'guantes', 'corbatas', 'lentes-sol', 'lentes', 'relojes', 'collares',
+    'pulseras', 'aretes', 'anillos', 'tirantes',
   ],
 }
 

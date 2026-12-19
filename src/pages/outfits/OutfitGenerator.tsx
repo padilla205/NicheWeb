@@ -16,7 +16,7 @@ import {
   type weatherSuggestion,
 } from '@/lib/outfits'
 import { OutfitPieceCard } from './OutfitPieceCard'
-import { OutfitSettings } from './OutfitSettings'
+import { OutfitExtras, OutfitSettings } from './OutfitSettings'
 import { SaveOutfitDialog } from './SaveOutfitDialog'
 import { REEL_SECONDS, REEL_STAGGER_SECONDS, SlotReel } from './SlotReel'
 
@@ -185,6 +185,10 @@ export function OutfitGenerator({ items, savedKeys }: OutfitGeneratorProps) {
             />
           )
         })}
+        {/* Celular y tableta: agregar bolsa, accesorio, etc. sin entrar a Ajustes */}
+        <div className="px-1 py-1.5 lg:hidden">
+          <OutfitExtras optional={optional} onToggleOptional={toggleOptional} />
+        </div>
         <p className="px-1 text-xs text-muted-foreground">
           Desliza una prenda o usa las flechas para cambiarla. El candado la deja fija al generar.
         </p>
