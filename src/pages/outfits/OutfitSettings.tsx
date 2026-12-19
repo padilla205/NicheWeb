@@ -7,7 +7,7 @@ import { type Season, seasons } from '@/lib/clothing'
 import { type OptionalSlot, slotLabels, type weatherSuggestion } from '@/lib/outfits'
 import { WeatherCard } from './WeatherCard'
 
-export const optionalSlots: OptionalSlot[] = ['cabeza', 'chamarra', 'accesorio']
+export const optionalSlots: OptionalSlot[] = ['cabeza', 'chamarra', 'bolsa', 'accesorio']
 
 type OutfitSettingsProps = {
   selectedSeasons: Season[]
@@ -17,8 +17,25 @@ type OutfitSettingsProps = {
   onWeather: (suggestion: ReturnType<typeof weatherSuggestion>) => void
 }
 
-// Clima, temporada y lugares extra (cabeza, chamarra, accesorio)
-function SettingsFields({ selectedSeasons, onToggleSeason, optional, onToggleOptional, onWeather }: OutfitSettingsProps) {
+// Lugares extra del outfit (cabeza, chamarra, bolsa o mochila, accesorio): se agregan o quitan con un toque
+export function OutfitExtras({ optional, onToggleOptional }: Pick<OutfitSettingsProps, 'optional' | 'onToggleOptional'>) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium text-muted-foreground">Agregar al outfit</h3>
+      <div className="flex flex-wrap gap-2">
+        {optionalSlots.map((slot) => (
+          <ChoicePill key={slot} active={optional.includes(slot)} onClick={() => onToggleOptional(slot)}>
+            {!optional.includes(slot) && <Plus />}
+            {slotLabels[slot]}
+          </ChoicePill>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// Clima y temporada
+function SettingsFields({ selectedSeasons, onToggleSeason, onWeather }: OutfitSettingsProps) {
   return (
     <>
       <WeatherCard onSuggest={onWeather} />
@@ -32,26 +49,16 @@ function SettingsFields({ selectedSeasons, onToggleSeason, optional, onToggleOpt
           ))}
         </div>
       </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">Agregar al outfit</h3>
-        <div className="flex flex-wrap gap-2">
-          {optionalSlots.map((slot) => (
-            <ChoicePill key={slot} active={optional.includes(slot)} onClick={() => onToggleOptional(slot)}>
-              {!optional.includes(slot) && <Plus />}
-              {slotLabels[slot]}
-            </ChoicePill>
-          ))}
-        </div>
-      </section>
     </>
   )
 }
 
 // Celular y tableta: un boton "Ajustes" que abre los ajustes a pantalla completa (como los filtros
-// del closet), para que el outfit tenga toda la pantalla. Escritorio: los ajustes a la vista
+// del closet), para que el outfit tenga toda la pantalla; los lugares extra van a la vista, debajo de
+// las prendas (ver OutfitGenerator). Escritorio: todo a la vista
 export function OutfitSettings(props: OutfitSettingsProps) {
   const [origin, setOrigin] = useState<HTMLElement | null>(null)
-  const active = props.selectedSeasons.length + props.optional.length
+  const active = props.selectedSeasons.length
 
   return (
     <>
@@ -66,7 +73,7 @@ export function OutfitSettings(props: OutfitSettingsProps) {
         origin={origin}
         onClose={() => setOrigin(null)}
         title="Ajustes del outfit"
-        description="Temporada, clima y prendas extra."
+        description="Temporada y clima."
       >
         <SettingsFields
           {...props}
@@ -84,6 +91,7 @@ export function OutfitSettings(props: OutfitSettingsProps) {
       </MorphDialog>
       <div className="hidden flex-col gap-5 lg:flex">
         <SettingsFields {...props} />
+        <OutfitExtras optional={props.optional} onToggleOptional={props.onToggleOptional} />
       </div>
     </>
   )
