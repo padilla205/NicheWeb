@@ -86,14 +86,7 @@ export function ClosetPage() {
         {/* Tu foto y tu nombre, como en la cabecera del celular */}
         <div className="mb-6 flex items-center gap-4">
           <UserAvatar user={profile} className="size-14 text-lg" />
-          <div className="min-w-0">
-            <h1 className="truncate text-3xl font-bold tracking-tight">Hola, {profile.name.split(' ')[0]}</h1>
-            <p className="text-sm text-muted-foreground">
-              Tu closet
-              {/* Solo en escritorio */}
-              <span className="hidden lg:inline"> · Organiza tus prendas, crea outfits y preparate para vender.</span>
-            </p>
-          </div>
+          <h1 className="min-w-0 truncate text-3xl font-bold tracking-tight">Hola, {profile.name.split(' ')[0]}</h1>
         </div>
         <div className="mb-6 flex flex-wrap gap-2">
           <ClosetVisibility />
