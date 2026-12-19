@@ -20,7 +20,7 @@ const features: Feature[] = [
     title: 'Toda tu ropa, siempre a la mano',
     body: 'Guarda cada prenda con su foto, tipo, color y temporada. Encuentra lo que buscas en segundos y decide que mostrar en tu perfil y que mantener solo para ti.',
     points: ['Quita el fondo de tus fotos en un toque', 'Filtra por tipo, color o temporada', 'Closet publico o privado, tu eliges'],
-    media: <PhoneVideo src="/landing/closet.mp4" label="El closet de Niche: filtros y agregar prenda" />,
+    media: <PhoneVideo src="/landing/closet.mp4" label="El closet de Niche: filtrar por temporada y abrir una prenda" />,
   },
   {
     eyebrow: 'Generador de outfits',
@@ -34,7 +34,7 @@ const features: Feature[] = [
     title: 'Inspirate con gente como tu',
     body: 'Comparte tus prendas mas valiosas y tus mejores outfits, descubre ideas originales de personas con tu estilo y conversa con ellas en tiempo real.',
     points: ['Likes, comentarios y mensajes al instante', 'Destacados que se renuevan cada hora', 'Sigue a quien te inspira'],
-    media: <PhoneVideo src="/landing/feed.mp4" label="El feed de Niche" />,
+    media: <PhoneVideo src="/landing/feed.mp4" label="El feed de Niche: dar like y abrir una publicacion" />,
   },
   {
     eyebrow: 'Compra y venta',
