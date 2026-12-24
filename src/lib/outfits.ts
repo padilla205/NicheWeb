@@ -123,16 +123,6 @@ export function generateOutfit({ items, seasons, optional, locked, seen }: Gener
   return { pieces, repeated: seen.has(comboKey(pieces)) }
 }
 
-// Lugares que faltan porque no hay prendas de ese tipo (para avisar que agregue)
-export function missingSlots(items: ClosetItem[], optional: OptionalSlot[]) {
-  const has = (slot: OutfitSlot) => items.some((item) => slotOf(item.type) === slot)
-  const missing: OutfitSlot[] = []
-  if (!has('completo') && !has('arriba')) missing.push('arriba')
-  if (!has('completo') && !has('abajo')) missing.push('abajo')
-  for (const slot of ['zapatos', ...optional] as OutfitSlot[]) if (!has(slot)) missing.push(slot)
-  return missing
-}
-
 // Un outfit guardado
 export type Outfit = {
   id: string

@@ -26,6 +26,7 @@ export function ChatWelcome({ onAsk, disabled, hasItems }: ChatWelcomeProps) {
           {hasItems
             ? 'Preguntame como combinar tu ropa. Armo outfits con las prendas de tu closet y, si te falta algo, te enseño opciones del marketplace.'
             : 'Agrega prendas a tu closet para que arme outfits con tu ropa. Mientras, puedo enseñarte opciones del marketplace.'}
+          {hasItems && ' Toca Sorprendeme para uno al azar.'}
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
