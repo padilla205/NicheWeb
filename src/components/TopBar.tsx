@@ -55,7 +55,9 @@ export function TopBar() {
           {searching ? (
             <SearchField />
           ) : (
-            <motion.div layoutId={SEARCH_ID} transition={morph} style={{ borderRadius: 12 }}>
+            // layoutDependency: solo se anima al entrar o salir de Buscar. Sin esto, al cambiar de seccion
+            // con la pagina desplazada, la lupa creia que se habia movido y bajaba y regresaba
+            <motion.div layoutId={SEARCH_ID} layoutDependency={searching} transition={morph} style={{ borderRadius: 12 }}>
               <Link to="/buscar" aria-label="Buscar" title="Buscar" className={topBarIconClass}>
                 <Search aria-hidden="true" className="size-5" />
               </Link>
@@ -121,6 +123,7 @@ function SearchField() {
   return (
     <motion.div
       layoutId={SEARCH_ID}
+      layoutDependency={true}
       transition={morph}
       style={{ borderRadius: 999 }}
       className="flex h-10 w-full min-w-0 max-w-xl items-center gap-2 border bg-card px-3 md:mx-auto"
