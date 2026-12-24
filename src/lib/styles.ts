@@ -12,4 +12,4 @@ export const mobileHeroClass = 'dark -mx-4 -mt-4 bg-black px-4 pt-3 pb-12 text-f
 // hasta abajo de la pantalla (cubre el espacio que se deja para la barra). En modo claro es blanca
 // con cuadritos gris claro (ver .sheet en index.css)
 export const mobileSheetClass =
-  'sheet max-md:relative max-md:-mx-4 max-md:-mt-6 max-md:-mb-[calc(6.5rem+env(safe-area-inset-bottom))] max-md:rounded-t-[2rem] max-md:bg-background max-md:px-4 max-md:pt-5 max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))] dark:max-md:border-t dark:max-md:border-white/10'
+  'sheet max-md:relative max-md:-mx-4 max-md:-mt-6 max-md:-mb-[calc(var(--nav-h)+1rem+env(safe-area-inset-bottom))] max-md:rounded-t-[2rem] max-md:bg-background max-md:px-4 max-md:pt-5 max-md:pb-[calc(var(--nav-h)+1rem+env(safe-area-inset-bottom))] dark:max-md:border-t dark:max-md:border-white/10'

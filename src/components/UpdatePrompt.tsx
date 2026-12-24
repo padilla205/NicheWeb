@@ -35,7 +35,7 @@ export function UpdatePrompt() {
           exit={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
           // Celular: encima de la barra de abajo. Computadora: en la esquina
-          className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-card p-3 pl-4 shadow-lg ring-1 ring-foreground/10 md:right-6 md:bottom-6 md:left-auto md:mx-0"
+          className="fixed inset-x-3 bottom-[calc(var(--nav-h)+0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-card p-3 pl-4 shadow-lg ring-1 ring-foreground/10 md:right-6 md:bottom-6 md:left-auto md:mx-0"
         >
           <RefreshCw className="size-5 shrink-0 text-muted-foreground" />
           <p className="flex-1 text-sm">

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
-import { animate, motion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useSession } from '@/hooks/useAuth'
 import { useProfileQuery } from '@/hooks/useProfile'
@@ -11,19 +11,12 @@ import { UserAvatar } from '@/pages/feed/UserAvatar'
 import { PublishPostDialog } from '@/pages/feed/PublishPostDialog'
 import { CreateListingDialog } from '@/pages/marketplace/CreateListingDialog'
 
-// Pixeles que hay que desplazarse en un sentido antes de esconder o mostrar la barra (evita temblores)
-const SCROLL_THRESHOLD = 8
-// Cerca del inicio de la pagina la barra siempre se ve
-const TOP_ZONE = 64
-
-const slide = { type: 'spring', visualDuration: 0.35, bounce: 0.2 } as const
-
 type Creating = 'item' | 'listing' | 'post'
 
-// Barra flotante de secciones para celular, con esquinas muy redondeadas: cada seccion con su icono
-// y su nombre chico debajo; la elegida en negro (blanco en modo oscuro) y las demas en gris. Perfil
-// lleva tu foto. Al lado, un boton "+" cuadrado para crear segun la seccion. Se esconde al bajar
-// y vuelve al subir
+// Barra de secciones para celular, pegada al borde de abajo y siempre a la vista: cada seccion con su
+// icono y su nombre chico debajo; la elegida en negro (blanco en modo oscuro) y las demas en gris.
+// Perfil lleva tu foto. A la derecha, un boton "+" para crear segun la seccion. Debajo deja libre la
+// zona del gesto del iPhone
 export function MobileNav() {
   const { pathname } = useLocation()
   const session = useSession()
@@ -57,34 +50,9 @@ export function MobileNav() {
     if (dragIndex !== null && dragIndex !== activeIndex) navigate(sections[dragIndex].path)
     setDragIndex(null)
   }
-  const navRef = useRef<HTMLDivElement>(null)
-  const [hidden, setHidden] = useState(false)
   // Que se esta creando y el boton "+" de donde crece la ventana
   const [creating, setCreating] = useState<{ kind: Creating; origin: HTMLElement } | null>(null)
   const closeCreate = useCallback(() => setCreating(null), [])
-
-  useEffect(() => {
-    let lastY = window.scrollY
-    function onScroll() {
-      const y = window.scrollY
-      const delta = y - lastY
-      if (Math.abs(delta) < SCROLL_THRESHOLD) return
-      // Bajando se esconde; subiendo, o cerca del inicio, se muestra
-      setHidden(delta > 0 && y > TOP_ZONE)
-      lastY = y
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // Al cambiar de seccion siempre se ve
-  useEffect(() => setHidden(false), [pathname])
-
-  // Baja hasta salir de la pantalla (offsetTop no cuenta el movimiento ya aplicado) y sube con resorte
-  useEffect(() => {
-    const nav = navRef.current
-    if (nav) animate(nav, { y: hidden ? window.innerHeight - nav.offsetTop + 8 : 0 }, slide)
-  }, [hidden])
 
   // El "+" crea lo que corresponde a la seccion: prenda en el closet, venta en el marketplace y
   // publicacion en las demas
@@ -97,10 +65,8 @@ export function MobileNav() {
 
   return (
     <>
-      <div
-        ref={navRef}
-        className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 md:hidden"
-      >
+      <div className="nav-docked fixed inset-x-0 bottom-0 z-10 pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="flex h-(--nav-h) items-center gap-1 px-2">
         {/* Arrastrar el dedo sobre la barra mueve la pastilla; al soltar lleva a esa seccion */}
         <motion.nav
           aria-label="Secciones"
@@ -112,7 +78,7 @@ export function MobileNav() {
           onPan={(_, info) => setDragIndex(indexAt(info.point.x - window.scrollX))}
           onPanEnd={endDrag}
           style={{ touchAction: 'none' }}
-          className="liquid-glass nav-ceramic relative flex min-w-0 flex-1 items-center justify-between rounded-[1.75rem] p-1 text-white"
+          className="relative flex min-w-0 flex-1 items-center justify-between"
         >
           {sections.map(({ path, label, shortLabel, icon: Icon }, i) => {
             const active = i === activeIndex
@@ -135,7 +101,7 @@ export function MobileNav() {
                   onClick={(event) => dragged.current && event.preventDefault()}
                   draggable={false}
                   className={cn(
-                    'flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] outline-none select-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-95',
+                    'flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] outline-none select-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-95',
                     shown ? 'font-semibold text-neutral-950 dark:text-white' : 'font-medium text-neutral-500 dark:text-neutral-400',
                   )}
                 >
@@ -184,7 +150,7 @@ export function MobileNav() {
                   }
             }
             className={cn(
-              'liquid-glass nav-ceramic-create relative flex size-16 shrink-0 items-center justify-center rounded-[1.5rem] text-white dark:text-black outline-none focus-visible:ring-3 focus-visible:ring-white/40',
+              'liquid-glass nav-ceramic-create relative flex size-12 shrink-0 items-center justify-center rounded-2xl text-white dark:text-black outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               creating && 'pointer-events-none',
             )}
           >
@@ -198,6 +164,7 @@ export function MobileNav() {
             </motion.span>
           </motion.button>
         )}
+        </div>
       </div>
 
       <AddItemDialog origin={creating?.kind === 'item' ? creating.origin : null} onClose={closeCreate} />
