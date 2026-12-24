@@ -31,6 +31,10 @@ export type ChatReply = {
   remaining: number
 }
 
+// Lugar de la pantalla de donde sale un mensaje al enviarlo (la caja, Sorprendeme o una sugerencia):
+// la burbuja nueva arranca ahi y sube hasta su lugar en la platica
+export type SendOrigin = DOMRect
+
 // Preguntas que el asistente puede contestar por dia (el servidor tiene el mismo numero)
 export const CHAT_MESSAGES_PER_DAY = 20
 

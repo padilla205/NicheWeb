@@ -1,4 +1,5 @@
 import { Briefcase, Heart, type LucideIcon, ShoppingBag, Sun } from 'lucide-react'
+import type { SendOrigin } from '@/lib/outfitChat'
 import { AssistantAvatar } from './ChatBubble'
 
 const starters: { icon: LucideIcon; text: string }[] = [
@@ -9,7 +10,7 @@ const starters: { icon: LucideIcon; text: string }[] = [
 ]
 
 type ChatWelcomeProps = {
-  onAsk: (text: string) => void
+  onAsk: (text: string, origin?: SendOrigin) => void
   disabled: boolean
   // Sin prendas: avisa que agregue al closet (igual puede preguntar y ver ventas)
   hasItems: boolean
@@ -35,7 +36,7 @@ export function ChatWelcome({ onAsk, disabled, hasItems }: ChatWelcomeProps) {
             key={text}
             type="button"
             disabled={disabled}
-            onClick={() => onAsk(text)}
+            onClick={(event) => onAsk(text, event.currentTarget.getBoundingClientRect())}
             className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3.5 text-left text-sm font-medium transition-[background-color,scale] duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] disabled:opacity-50"
           >
             <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />

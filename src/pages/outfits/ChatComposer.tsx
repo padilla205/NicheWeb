@@ -1,12 +1,13 @@
 import { ArrowUp, Shuffle } from 'lucide-react'
-import { type FormEvent, type KeyboardEvent, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { CHAT_MAX_LENGTH } from '@/lib/outfitChat'
+import { CHAT_MAX_LENGTH, type SendOrigin } from '@/lib/outfitChat'
 
 type ChatComposerProps = {
-  onSend: (text: string) => void
+  // origin: donde estaba el texto, para que la burbuja suba desde ahi
+  onSend: (text: string, origin: SendOrigin) => void
   // Outfit al azar con tus prendas, sin la IA
-  onSurprise: () => void
+  onSurprise: (origin: SendOrigin) => void
   disabled: boolean
   // Preguntas que quedan hoy; undefined mientras se cuenta
   remaining?: number
@@ -18,11 +19,12 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
   const [text, setText] = useState('')
   const empty = text.trim().length === 0
   const out = remaining === 0
+  const fieldRef = useRef<HTMLTextAreaElement>(null)
 
   function submit(event?: FormEvent) {
     event?.preventDefault()
     if (empty || disabled || out) return
-    onSend(text.trim())
+    onSend(text.trim(), fieldRef.current!.getBoundingClientRect())
     setText('')
   }
 
@@ -34,6 +36,7 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
     <form onSubmit={submit} className="flex flex-col gap-1.5">
       <div className="flex flex-col gap-1 rounded-[1.75rem] border bg-card p-2 shadow-sm focus-within:ring-3 focus-within:ring-ring/50">
         <textarea
+          ref={fieldRef}
           aria-label="Pregunta al asistente"
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -45,7 +48,7 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
           className="field-sizing-content max-h-36 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
         />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={onSurprise} disabled={disabled}>
+          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={(event) => onSurprise(event.currentTarget.getBoundingClientRect())} disabled={disabled}>
             <Shuffle />
             Sorprendeme
           </Button>
