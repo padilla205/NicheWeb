@@ -1,9 +1,10 @@
 import { RotateCcw } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { animate, motion, useReducedMotion } from 'motion/react'
+import { useLayoutEffect, useRef } from 'react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
 import type { ClosetItem } from '@/lib/clothing'
-import type { ChatMessage } from '@/lib/outfitChat'
+import type { ChatMessage, SendOrigin } from '@/lib/outfitChat'
 import { ChatListings } from './ChatListings'
 import { ChatOutfitCard } from './ChatOutfitCard'
 
@@ -12,8 +13,10 @@ type ChatBubbleProps = {
   items: ClosetItem[]
   // Solo el ultimo mensaje muestra las preguntas para seguir
   isLast: boolean
-  onAsk: (text: string) => void
+  onAsk: (text: string, origin?: SendOrigin) => void
   disabled: boolean
+  // Solo en el mensaje que acabas de mandar: de donde sale volando
+  flyFrom?: SendOrigin | null
 }
 
 // El circulo con la chamarra de Niche junto a lo que dice el asistente
@@ -27,21 +30,13 @@ export function AssistantAvatar() {
 
 // Un mensaje de la platica: tus preguntas a la derecha en negro; las respuestas a la izquierda
 // con sus outfits y ventas
-export function ChatBubble({ message, items, isLast, onAsk, disabled }: ChatBubbleProps) {
+export function ChatBubble({ message, items, isLast, onAsk, disabled, flyFrom }: ChatBubbleProps) {
   const reduceMotion = useReducedMotion()
   const enter = reduceMotion
     ? {}
     : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2, ease: 'easeOut' as const } }
 
-  if (message.role === 'user') {
-    return (
-      <motion.div {...enter} className="flex justify-end">
-        <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-foreground px-4 py-2.5 whitespace-pre-line text-background">
-          {message.text}
-        </p>
-      </motion.div>
-    )
-  }
+  if (message.role === 'user') return <UserBubble text={message.text} flyFrom={reduceMotion ? null : flyFrom} />
 
   if (message.role === 'error') {
     return (
@@ -50,7 +45,7 @@ export function ChatBubble({ message, items, isLast, onAsk, disabled }: ChatBubb
         <div className="flex flex-col items-start gap-2 pt-1">
           <p className="text-muted-foreground">{message.text}</p>
           {message.retry && (
-            <Button variant="outline" size="sm" className="rounded-full" disabled={disabled} onClick={() => onAsk(message.retry!)}>
+            <Button variant="outline" size="sm" className="rounded-full" disabled={disabled} onClick={(event) => onAsk(message.retry!, event.currentTarget.getBoundingClientRect())}>
               <RotateCcw />
               Intentar de nuevo
             </Button>
@@ -82,7 +77,7 @@ export function ChatBubble({ message, items, isLast, onAsk, disabled }: ChatBubb
                 size="sm"
                 className="touch-target rounded-full"
                 disabled={disabled}
-                onClick={() => onAsk(suggestion)}
+                onClick={(event) => onAsk(suggestion, event.currentTarget.getBoundingClientRect())}
               >
                 {suggestion}
               </Button>
@@ -91,6 +86,46 @@ export function ChatBubble({ message, items, isLast, onAsk, disabled }: ChatBubb
         )}
       </div>
     </motion.div>
+  )
+}
+
+// Resorte de la burbuja al subir: rapido, sin rebotar de mas
+const rise = { type: 'spring', visualDuration: 0.3, bounce: 0.18 } as const
+
+// Tu mensaje. Al mandarlo nace donde estaba el texto (la caja de abajo o el boton que tocaste) y
+// sube hasta su lugar en la platica, como si el texto se despegara de la caja
+function UserBubble({ text, flyFrom }: { text: string; flyFrom?: SendOrigin | null }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+
+  // Antes de pintar: se mide donde quedo y se mueve de regreso al lugar de origen, para animar desde ahi
+  useLayoutEffect(() => {
+    const bubble = ref.current
+    if (!bubble || !flyFrom) return
+    // Se mide sin ningun movimiento puesto (en desarrollo React corre esto dos veces)
+    bubble.style.transform = 'none'
+    const end = bubble.getBoundingClientRect()
+    // Alineada a la derecha y por abajo con el origen
+    const x = flyFrom.right - end.right
+    const y = flyFrom.bottom - end.bottom
+    // Se coloca en el origen ya mismo (motion empieza a mover en el siguiente cuadro y se veria un
+    // parpadeo en su lugar final)
+    bubble.style.transform = `translateX(${x}px) translateY(${y}px) scale(0.92)`
+    bubble.style.opacity = '0.4'
+    animate(bubble, { x: [x, 0], y: [y, 0], scale: [0.92, 1], opacity: [0.4, 1] }, rise)
+    // Solo al nacer: si despues cambia flyFrom, la burbuja ya esta en su lugar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <div className="flex justify-end">
+      <p
+        ref={ref}
+        style={{ transformOrigin: 'bottom right' }}
+        className="max-w-[85%] rounded-3xl rounded-br-lg bg-foreground px-4 py-2.5 whitespace-pre-line text-background will-change-transform"
+      >
+        {text}
+      </p>
+    </div>
   )
 }
 
