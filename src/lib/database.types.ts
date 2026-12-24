@@ -753,6 +753,27 @@ export type Database = {
           },
         ]
       }
+      outfit_chat_uses: {
+        Row: {
+          created_at: string
+          id: string
+          ok: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ok?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ok?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       outfit_items: {
         Row: {
           item_id: string

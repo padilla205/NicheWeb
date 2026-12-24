@@ -180,6 +180,22 @@ export function useListing(id: string | undefined) {
   })
 }
 
+// Varias ventas por id, en el mismo orden (las que recomienda el asistente de outfits). Las vendidas
+// o que ya no existen no aparecen
+export function useListingsByIds(ids: string[]) {
+  return useQuery({
+    queryKey: ['listings', 'ids', ids],
+    enabled: ids.length > 0,
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('listings').select(WITH_SELLER).in('id', ids).neq('status', 'vendida')
+      if (error) throw error
+      const byId = new Map((data as ListingRow[]).map((row) => [row.id, listingFromRow(row)]))
+      return ids.map((id) => byId.get(id)).filter((listing) => listing !== undefined)
+    },
+  })
+}
+
 // "Mas de este vendedor": sus otras ventas que aun no se venden (funciona sin sesion)
 export function useMoreFromSeller(listing: Listing | null | undefined) {
   return useQuery({

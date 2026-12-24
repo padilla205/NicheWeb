@@ -52,7 +52,8 @@ Disponible en web y celular (PWA).
 
 ## Producto
 - Sin pagos dentro de la app: el trato del marketplace se cierra fuera (efectivo en persona).
-- Generador de outfits: elegir una prenda por categoría (arriba, abajo, zapatos y opcionalmente chamarra o accesorio), respetar prendas bloqueadas, filtrar por temporada y evitar combinaciones repetidas. Sin IA en el MVP.
+- Generador de outfits: elegir una prenda por categoría (arriba, abajo, zapatos y opcionalmente chamarra o accesorio), respetar prendas bloqueadas, filtrar por temporada y evitar combinaciones repetidas. Se conserva como "Sorprendeme" en la seccion Outfits.
+- Asistente de outfits con IA (Gemini, funcion `asistente-outfits`): chat que arma outfits solo con prendas reales del closet (el servidor valida los ids) y recomienda ventas del marketplace. La platica no se guarda en la base; solo se cuentan las preguntas para el limite diario.
 - Los links públicos de outfits deben abrir una vista sin necesidad de iniciar sesión.
 
 ## Etapas de construcción

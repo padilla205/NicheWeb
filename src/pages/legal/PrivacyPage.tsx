@@ -76,6 +76,13 @@ export function PrivacyPage() {
             No se envian tu nombre ni tus otros datos. Si no usas ese boton, tus fotos no se envian.
           </li>
           <li>
+            <strong>Google (Gemini) en el asistente de outfits:</strong> cuando le preguntas algo al asistente, se
+            envian a Gemini tu pregunta, los ultimos mensajes de la platica, la lista de prendas de tu closet (nombre,
+            tipo, color y temporada, sin fotos), ventas activas del marketplace y, si elegiste ciudad, el clima. No se
+            envian tu nombre ni tus fotos. La platica no se guarda: se borra al recargar la pagina; solo contamos
+            cuantas preguntas haces al dia para el limite.
+          </li>
+          <li>
             <strong>OpenStreetMap:</strong> muestra los mapas de los lugares de entrega y ubica las ciudades.
           </li>
         </LegalList>
