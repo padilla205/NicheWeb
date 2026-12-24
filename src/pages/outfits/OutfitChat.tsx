@@ -109,7 +109,7 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
         <div ref={endRef} className="scroll-mb-48" />
       </div>
       {/* Pegada abajo: en celular arriba de la barra de navegacion */}
-      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[1] -mx-1 rounded-[2rem] bg-background/90 p-1 backdrop-blur-md md:bottom-4">
+      <div className="sticky bottom-[calc(var(--nav-h)+0.5rem+env(safe-area-inset-bottom))] z-[1] -mx-1 rounded-[2rem] bg-background/90 p-1 backdrop-blur-md md:bottom-4">
         <ChatComposer onSend={ask} onSurprise={surprise} disabled={isSending} remaining={remaining} />
       </div>
     </section>
