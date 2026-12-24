@@ -1,6 +1,7 @@
 import { Bookmark, Shirt } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { ChoicePill } from '@/components/ChoicePill'
 import { CircleAction } from '@/components/CircleAction'
 import { PageTitle } from '@/components/PageTitle'
 import { useAllItems } from '@/hooks/useItems'
@@ -11,6 +12,7 @@ import { mobileHeroClass, mobileSheetClass } from '@/lib/styles'
 import { PublishPostDialog } from '@/pages/feed/PublishPostDialog'
 import { EmptyTab } from '@/pages/profile/EmptyTab'
 import { OutfitCard } from './OutfitCard'
+import { OutfitChat } from './OutfitChat'
 import { OutfitGenerator } from './OutfitGenerator'
 
 export function OutfitsPage() {
@@ -22,6 +24,8 @@ export function OutfitsPage() {
   const closePublish = useCallback(() => setPublishing(null), [])
   const savedKeys = useMemo(() => (outfits ?? []).map((outfit) => comboKey(piecesOf(outfit.items))), [outfits])
   const navigate = useNavigate()
+  // Asistente con IA o el generador al azar de siempre (Sorprendeme)
+  const [mode, setMode] = useState<'chat' | 'random'>('chat')
 
   return (
     <>
@@ -42,10 +46,24 @@ export function OutfitsPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-10">
       <div>
         <PageTitle title="Outfits" className="max-md:hidden" />
+        <div className="mb-2 flex gap-2">
+          <ChoicePill slideId="outfits-mode" active={mode === 'chat'} onClick={() => setMode('chat')}>
+            Asistente
+          </ChoicePill>
+          <ChoicePill slideId="outfits-mode" active={mode === 'random'} onClick={() => setMode('random')}>
+            Sorprendeme
+          </ChoicePill>
+        </div>
         {isPending ? (
-          <div aria-hidden className="mx-auto aspect-[3/4] w-full max-w-md animate-pulse rounded-3xl bg-muted" />
+          <div aria-hidden className="mx-auto mt-4 aspect-[3/4] w-full max-w-md animate-pulse rounded-3xl bg-muted" />
+        ) : mode === 'chat' ? (
+          <div className="mx-auto max-w-3xl">
+            <OutfitChat items={items ?? []} />
+          </div>
         ) : items && items.length > 0 ? (
-          <OutfitGenerator items={items} savedKeys={savedKeys} />
+          <div className="mt-4">
+            <OutfitGenerator items={items} savedKeys={savedKeys} />
+          </div>
         ) : (
           <EmptyTab>Agrega prendas a tu closet para empezar a armar outfits.</EmptyTab>
         )}
