@@ -93,7 +93,18 @@ export function useOutfitChat() {
 
   const reset = useCallback(() => queryClient.setQueryData<ChatMessage[]>(CHAT_KEY, []), [queryClient])
 
-  return { messages, send: mutation.mutate, isSending: mutation.isPending, reset }
+  // Pregunta y respuesta que arma la app sola, sin la IA (Sorprendeme): no gasta preguntas del dia
+  const addLocal = useCallback(
+    (question: string, answer: Omit<Extract<ChatMessage, { role: 'assistant' }>, 'id' | 'role'>) =>
+      setMessages((current) => [
+        ...current.filter((m) => m.role !== 'error'),
+        { id: newId(), role: 'user', text: question },
+        { id: newId(), role: 'assistant', ...answer },
+      ]),
+    [setMessages],
+  )
+
+  return { messages, send: mutation.mutate, isSending: mutation.isPending, reset, addLocal }
 }
 
 // Cuantas preguntas le quedan hoy al usuario (cuenta las que salieron bien en las ultimas 24 horas)

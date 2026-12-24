@@ -7,13 +7,24 @@ import { useUserLocation } from '@/hooks/useUserLocation'
 import { useWeather } from '@/hooks/useWeather'
 import type { ClosetItem } from '@/lib/clothing'
 import { getCityLabel } from '@/lib/locations'
+import { generateOutfit, type OptionalSlot, weatherSuggestion } from '@/lib/outfits'
 import { ChatBubble, ChatTyping } from './ChatBubble'
 import { ChatComposer } from './ChatComposer'
 import { ChatWelcome } from './ChatWelcome'
 
-// Asistente de outfits: platica con la IA que arma outfits con tu closet y recomienda ventas
-export function OutfitChat({ items }: { items: ClosetItem[] }) {
-  const { messages, send, isSending, reset } = useOutfitChat()
+type OutfitChatProps = {
+  items: ClosetItem[]
+  // Combinaciones ya guardadas, para que Sorprendeme no las repita
+  savedKeys: string[]
+}
+
+// Misma forma que comboKey: los ids ordenados
+const keyOf = (ids: string[]) => [...ids].sort().join('|')
+
+// Asistente de outfits: platica con la IA que arma outfits con tu closet y recomienda ventas.
+// Ocupa toda la seccion: los mensajes arriba y la caja para escribir pegada abajo
+export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
+  const { messages, send, isSending, reset, addLocal } = useOutfitChat()
   const { data: remaining } = useChatMessagesLeft()
   // El clima de tu ciudad (si la elegiste) ayuda a contestar "que me pongo hoy"
   const location = useUserLocation()
@@ -31,39 +42,75 @@ export function OutfitChat({ items }: { items: ClosetItem[] }) {
     send({ text, items, city, weather: weather && city ? { ...weather, city } : undefined })
   }
 
+  // Outfit al azar con tus prendas, sin la IA: segun el clima si lo hay y sin repetir lo que ya salio
+  function surprise() {
+    if (isSending) return
+    const suggestion = weather ? weatherSuggestion(weather) : null
+    const optional: OptionalSlot[] = suggestion?.jacket ? ['chamarra'] : []
+    const shown = messages.flatMap((m) => (m.role === 'assistant' ? m.outfits.map((o) => keyOf(o.itemIds)) : []))
+    const { pieces } = generateOutfit({
+      items,
+      seasons: suggestion?.seasons ?? [],
+      optional,
+      locked: {},
+      seen: new Set([...shown, ...savedKeys]),
+    })
+    const itemIds = Object.values(pieces).map((item) => item!.id)
+    if (itemIds.length < 2) {
+      addLocal('Sorprendeme', {
+        text: 'Necesito mas prendas para sorprenderte: agrega al menos algo de arriba y algo de abajo a tu closet.',
+        outfits: [],
+        listingIds: [],
+        suggestions: [],
+      })
+      return
+    }
+    addLocal('Sorprendeme', {
+      text: suggestion ? `Uno al azar con tu ropa. ${suggestion.label}, asi que lo arme para este clima.` : 'Uno al azar con tu ropa.',
+      outfits: [{ title: 'Al azar', itemIds }],
+      listingIds: [],
+      suggestions: ['Otro parecido', 'Hazlo mas formal'],
+    })
+  }
+
   const blocked = isSending || remaining === 0
 
   return (
-    <section aria-label="Asistente de outfits" className="flex flex-col gap-6">
-      {messages.length === 0 ? (
-        <ChatWelcome onAsk={ask} disabled={blocked} hasItems={items.length > 0} />
-      ) : (
-        <>
-          <div className="flex justify-end">
-            <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={reset} disabled={isSending}>
-              <SquarePen />
-              Nueva platica
-            </Button>
-          </div>
-          <div className="flex flex-col gap-6" aria-live="polite">
-            {messages.map((message, index) => (
-              <ChatBubble
-                key={message.id}
-                message={message}
-                items={items}
-                isLast={index === messages.length - 1}
-                onAsk={ask}
-                disabled={blocked}
-              />
-            ))}
-            {isSending && <ChatTyping />}
-          </div>
-        </>
-      )}
-      <div ref={endRef} className="scroll-mb-40" />
+    <section
+      aria-label="Asistente de outfits"
+      className="flex min-h-[calc(100dvh-14rem)] flex-col gap-6 md:min-h-[calc(100dvh-11rem)]"
+    >
+      <div className="flex flex-1 flex-col gap-6">
+        {messages.length === 0 ? (
+          <ChatWelcome onAsk={ask} disabled={blocked} hasItems={items.length > 0} />
+        ) : (
+          <>
+            <div className="flex justify-end">
+              <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={reset} disabled={isSending}>
+                <SquarePen />
+                Nueva platica
+              </Button>
+            </div>
+            <div className="flex flex-col gap-6" aria-live="polite">
+              {messages.map((message, index) => (
+                <ChatBubble
+                  key={message.id}
+                  message={message}
+                  items={items}
+                  isLast={index === messages.length - 1}
+                  onAsk={ask}
+                  disabled={blocked}
+                />
+              ))}
+              {isSending && <ChatTyping />}
+            </div>
+          </>
+        )}
+        <div ref={endRef} className="scroll-mb-48" />
+      </div>
       {/* Pegada abajo: en celular arriba de la barra de navegacion */}
       <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[1] -mx-1 rounded-[2rem] bg-background/90 p-1 backdrop-blur-md md:bottom-4">
-        <ChatComposer onSend={ask} disabled={isSending} remaining={remaining} />
+        <ChatComposer onSend={ask} onSurprise={surprise} disabled={isSending} remaining={remaining} />
       </div>
     </section>
   )

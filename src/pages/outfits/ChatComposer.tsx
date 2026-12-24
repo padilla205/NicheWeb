@@ -1,17 +1,20 @@
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, Shuffle } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CHAT_MAX_LENGTH } from '@/lib/outfitChat'
 
 type ChatComposerProps = {
   onSend: (text: string) => void
+  // Outfit al azar con tus prendas, sin la IA
+  onSurprise: () => void
   disabled: boolean
   // Preguntas que quedan hoy; undefined mientras se cuenta
   remaining?: number
 }
 
-// Caja para escribir: Enter manda, Shift + Enter hace otro renglon. Crece hasta 5 renglones
-export function ChatComposer({ onSend, disabled, remaining }: ChatComposerProps) {
+// Caja para escribir: Enter manda, Shift + Enter hace otro renglon y crece hasta 5 renglones.
+// Abajo a la izquierda va Sorprendeme y a la derecha el boton de enviar
+export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatComposerProps) {
   const [text, setText] = useState('')
   const empty = text.trim().length === 0
   const out = remaining === 0
@@ -29,7 +32,7 @@ export function ChatComposer({ onSend, disabled, remaining }: ChatComposerProps)
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-1.5">
-      <div className="flex items-end gap-2 rounded-[1.75rem] border bg-card p-1.5 pl-5 shadow-sm focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="flex flex-col gap-1 rounded-[1.75rem] border bg-card p-2 shadow-sm focus-within:ring-3 focus-within:ring-ring/50">
         <textarea
           aria-label="Pregunta al asistente"
           value={text}
@@ -39,15 +42,21 @@ export function ChatComposer({ onSend, disabled, remaining }: ChatComposerProps)
           maxLength={CHAT_MAX_LENGTH}
           rows={1}
           disabled={out}
-          className="field-sizing-content max-h-36 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          className="field-sizing-content max-h-36 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
         />
-        <Button type="submit" size="icon" aria-label="Enviar" className="size-10 shrink-0 rounded-full" disabled={empty || disabled || out}>
-          <ArrowUp />
-        </Button>
+        <div className="flex items-center justify-between gap-2">
+          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={onSurprise} disabled={disabled}>
+            <Shuffle />
+            Sorprendeme
+          </Button>
+          <Button type="submit" size="icon" aria-label="Enviar" className="size-10 shrink-0 rounded-full" disabled={empty || disabled || out}>
+            <ArrowUp />
+          </Button>
+        </div>
       </div>
       {remaining !== undefined && (
         <p className="px-4 text-xs text-muted-foreground">
-          {out ? 'Mañana tendras preguntas nuevas. Mientras, prueba con Sorprendeme.' : `Te quedan ${remaining} preguntas hoy`}
+          {out ? 'Mañana tendras preguntas nuevas. Sorprendeme sigue funcionando.' : `Te quedan ${remaining} preguntas hoy`}
         </p>
       )}
     </form>
