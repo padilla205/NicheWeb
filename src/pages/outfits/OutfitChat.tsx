@@ -1,15 +1,15 @@
-import { SquarePen } from 'lucide-react'
+import { Cloud, CloudRain, Snowflake, SquarePen, Sun } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useCityCenter } from '@/hooks/useCityCenter'
 import { useChatMessagesLeft, useOutfitChat } from '@/hooks/useOutfitChat'
 import { useUserLocation } from '@/hooks/useUserLocation'
-import { useWeather } from '@/hooks/useWeather'
+import { useWeather, type Weather } from '@/hooks/useWeather'
 import type { ClosetItem } from '@/lib/clothing'
-import type { SendOrigin } from '@/lib/outfitChat'
 import { getCityLabel } from '@/lib/locations'
+import type { SendOrigin } from '@/lib/outfitChat'
 import { generateOutfit, type OptionalSlot, weatherSuggestion } from '@/lib/outfits'
-import { ChatBubble, ChatTyping } from './ChatBubble'
+import { AssistantAvatar, ChatBubble, ChatTyping } from './ChatBubble'
 import { ChatComposer } from './ChatComposer'
 import { ChatWelcome } from './ChatWelcome'
 
@@ -19,23 +19,31 @@ type OutfitChatProps = {
   savedKeys: string[]
 }
 
+const skyIcons: Record<Weather['sky'], typeof Sun> = {
+  despejado: Sun,
+  nublado: Cloud,
+  lluvia: CloudRain,
+  nieve: Snowflake,
+}
+
 // Misma forma que comboKey: los ids ordenados
 const keyOf = (ids: string[]) => [...ids].sort().join('|')
 
-// Asistente de outfits: platica con la IA que arma outfits con tu closet y recomienda ventas.
-// Ocupa toda la seccion: los mensajes arriba y la caja para escribir pegada abajo
+// Asistente de outfits enmarcado como espacio propio: cabecera fija con contexto del closet y
+// clima, zona de platica con scroll interno y caja de escritura integrada abajo
 export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
   const { messages, send, isSending, reset, addLocal } = useOutfitChat()
   const { data: remaining } = useChatMessagesLeft()
   // El clima de tu ciudad (si la elegiste) ayuda a contestar "que me pongo hoy"
   const location = useUserLocation()
   const { data: weather } = useWeather(useCityCenter(location))
+  const city = location ? getCityLabel(location) : undefined
   const endRef = useRef<HTMLDivElement>(null)
   // De donde sale el ultimo mensaje que mandaste (para que su burbuja suba desde ahi)
   const [origin, setOrigin] = useState<SendOrigin | null>(null)
   const lastUserId = [...messages].reverse().find((m) => m.role === 'user')?.id
 
-  // Cada mensaje nuevo se trae a la vista
+  // Cada mensaje nuevo se trae a la vista dentro del contenedor del chat
   useEffect(() => {
     if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages.length, isSending])
@@ -43,7 +51,6 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
   function ask(text: string, from?: SendOrigin) {
     if (isSending) return
     setOrigin(from ?? null)
-    const city = location ? getCityLabel(location) : undefined
     send({ text, items, city, weather: weather && city ? { ...weather, city } : undefined })
   }
 
@@ -80,43 +87,74 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
   }
 
   const blocked = isSending || remaining === 0
+  const WeatherIcon = weather ? skyIcons[weather.sky] : null
+  const closetSummary =
+    items.length === 0
+      ? 'Agrega prendas a tu closet'
+      : `${items.length} ${items.length === 1 ? 'prenda' : 'prendas'} en tu closet`
 
   return (
     <section
       aria-label="Asistente de outfits"
-      className="flex min-h-[calc(100dvh-14rem)] flex-col gap-6 md:min-h-[calc(100dvh-11rem)]"
+      className="flex h-[calc(100dvh-var(--nav-h)-11.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[26rem] flex-col overflow-hidden rounded-3xl border-2 border-border bg-card md:h-[calc(100dvh-11rem)] md:min-h-[32rem]"
     >
-      <div className="flex flex-1 flex-col gap-6">
+      {/* Cabecera del chat: identidad, resumen del closet, clima y reinicio de platica */}
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 md:px-5 md:py-3.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <AssistantAvatar />
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold tracking-tight">Asistente de outfits</h2>
+            <p className="truncate text-xs text-muted-foreground tabular-nums">{closetSummary}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {weather && city && WeatherIcon && (
+            <span
+              className="hidden items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums sm:inline-flex"
+              title={`Clima en ${city}`}
+            >
+              <WeatherIcon aria-hidden className="size-3.5 shrink-0" strokeWidth={1.5} />
+              <span>{weather.temperature}°C</span>
+              <span aria-hidden className="text-border">
+                ·
+              </span>
+              <span className="max-w-28 truncate">{city}</span>
+            </span>
+          )}
+          {messages.length > 0 && (
+            <Button variant="outline" size="sm" className="rounded-full" onClick={reset} disabled={isSending}>
+              <SquarePen strokeWidth={1.75} />
+              Nueva platica
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {/* Zona de mensajes con scroll propio */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-5 md:px-6 md:py-6">
         {messages.length === 0 ? (
           <ChatWelcome onAsk={ask} disabled={blocked} hasItems={items.length > 0} />
         ) : (
-          <>
-            <div className="flex justify-end">
-              <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={reset} disabled={isSending}>
-                <SquarePen />
-                Nueva platica
-              </Button>
-            </div>
-            <div className="flex flex-col gap-6" aria-live="polite">
-              {messages.map((message, index) => (
-                <ChatBubble
-                  key={message.id}
-                  message={message}
-                  items={items}
-                  isLast={index === messages.length - 1}
-                  onAsk={ask}
-                  disabled={blocked}
-                  flyFrom={message.id === lastUserId ? origin : null}
-                />
-              ))}
-              {isSending && <ChatTyping />}
-            </div>
-          </>
+          <div className="flex flex-col gap-5" aria-live="polite">
+            {messages.map((message, index) => (
+              <ChatBubble
+                key={message.id}
+                message={message}
+                items={items}
+                isLast={index === messages.length - 1}
+                onAsk={ask}
+                disabled={blocked}
+                flyFrom={message.id === lastUserId ? origin : null}
+              />
+            ))}
+            {isSending && <ChatTyping />}
+          </div>
         )}
-        <div ref={endRef} className="scroll-mb-48" />
+        <div ref={endRef} className="h-px shrink-0 scroll-mb-4" />
       </div>
-      {/* Pegada abajo: en celular arriba de la barra de navegacion */}
-      <div className="sticky bottom-[calc(var(--nav-h)+0.5rem+env(safe-area-inset-bottom))] z-[1] -mx-1 rounded-[2rem] bg-background/90 p-1 backdrop-blur-md md:bottom-4">
+
+      {/* Pie del chat con la caja de escritura integrada */}
+      <div className="shrink-0 border-t border-border bg-card px-3 py-3 md:px-4 md:py-3.5">
         <ChatComposer onSend={ask} onSurprise={surprise} disabled={isSending} remaining={remaining} />
       </div>
     </section>
