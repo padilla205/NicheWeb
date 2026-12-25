@@ -13,7 +13,7 @@ type ChatOutfitCardProps = {
   items: ClosetItem[]
 }
 
-// Outfit que propone el asistente: las fotos acomodadas como en el generador y un boton para guardarlo
+// Outfit que propone el asistente: las fotos sobre superficie limpia, borde definido y boton para guardarlo
 export function ChatOutfitCard({ outfit, items }: ChatOutfitCardProps) {
   const [saving, setSaving] = useState(false)
   // Si borraste una prenda despues de la respuesta, ya no aparece
@@ -21,18 +21,22 @@ export function ChatOutfitCard({ outfit, items }: ChatOutfitCardProps) {
   if (chosen.length < 2) return null
 
   return (
-    // Las fotos a la izquierda y el nombre con el boton a la derecha, para que no ocupe toda la pantalla
-    <article className="flex overflow-hidden rounded-3xl border bg-card">
-      <OutfitBoard pieces={piecesOf(chosen)} compact className="w-36 shrink-0 content-center bg-muted/40 sm:w-40" />
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+    <article className="flex overflow-hidden rounded-2xl border border-border bg-background">
+      <OutfitBoard
+        pieces={piecesOf(chosen)}
+        compact
+        className="w-36 shrink-0 content-center border-r border-border bg-card shadow-none sm:w-40 [&_img]:outline-1 [&_img]:-outline-offset-1 [&_img]:outline-black/10 dark:[&_img]:outline-white/10"
+      />
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-3.5">
         <div className="min-w-0">
-          <h3 className="truncate font-semibold tracking-tight">{outfit.title || 'Outfit'}</h3>
-          <p className="mt-0.5 line-clamp-3 text-sm text-muted-foreground">
+          <p className="text-[11px] font-medium text-muted-foreground tabular-nums">{chosen.length} prendas</p>
+          <h3 className="mt-0.5 truncate font-semibold tracking-tight">{outfit.title || 'Outfit'}</h3>
+          <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
             {chosen.map((item) => item.name || getTypeInfo(item.type).label).join(' · ')}
           </p>
         </div>
         <Button variant="outline" size="sm" className="self-start rounded-full" onClick={() => setSaving(true)}>
-          <Bookmark />
+          <Bookmark strokeWidth={1.75} />
           Guardar
         </Button>
       </div>

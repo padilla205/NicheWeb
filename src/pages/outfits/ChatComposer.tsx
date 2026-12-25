@@ -13,8 +13,8 @@ type ChatComposerProps = {
   remaining?: number
 }
 
-// Caja para escribir: Enter manda, Shift + Enter hace otro renglon y crece hasta 5 renglones.
-// Abajo a la izquierda va Sorprendeme y a la derecha el boton de enviar
+// Caja para escribir integrada al pie del chat: Enter manda, Shift + Enter hace otro renglon y
+// crece hasta 5 renglones. Abajo a la izquierda va Sorprendeme y a la derecha el boton de enviar
 export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatComposerProps) {
   const [text, setText] = useState('')
   const empty = text.trim().length === 0
@@ -34,7 +34,7 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-1.5">
-      <div className="flex flex-col gap-1 rounded-[1.75rem] border bg-card p-2 shadow-sm focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="flex flex-col gap-1 rounded-3xl border border-border bg-background p-2 transition-[border-color,box-shadow] duration-150 focus-within:border-foreground/30 focus-within:ring-3 focus-within:ring-ring/30">
         <textarea
           ref={fieldRef}
           aria-label="Pregunta al asistente"
@@ -45,20 +45,40 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
           maxLength={CHAT_MAX_LENGTH}
           rows={1}
           disabled={out}
-          className="field-sizing-content max-h-36 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          className="field-sizing-content max-h-36 min-h-10 w-full resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
         />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="outline" className="h-10 rounded-full px-4" onClick={(event) => onSurprise(event.currentTarget.getBoundingClientRect())} disabled={disabled}>
-            <Shuffle />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-full px-3.5"
+            onClick={(event) => onSurprise(event.currentTarget.getBoundingClientRect())}
+            disabled={disabled}
+          >
+            <Shuffle strokeWidth={1.75} />
             Sorprendeme
           </Button>
-          <Button type="submit" size="icon" aria-label="Enviar" className="size-10 shrink-0 rounded-full" disabled={empty || disabled || out}>
-            <ArrowUp />
-          </Button>
+          <div className="flex items-center gap-2.5">
+            {remaining !== undefined && !out && (
+              <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
+                {remaining} {remaining === 1 ? 'pregunta hoy' : 'preguntas hoy'}
+              </span>
+            )}
+            <Button
+              type="submit"
+              size="icon"
+              aria-label="Enviar"
+              className="size-9 shrink-0 rounded-full"
+              disabled={empty || disabled || out}
+            >
+              <ArrowUp strokeWidth={2} />
+            </Button>
+          </div>
         </div>
       </div>
       {remaining !== undefined && (
-        <p className="px-4 text-xs text-muted-foreground">
+        <p className={out ? 'px-3 text-xs text-muted-foreground' : 'px-3 text-xs text-muted-foreground tabular-nums sm:hidden'}>
           {out ? 'Mañana tendras preguntas nuevas. Sorprendeme sigue funcionando.' : `Te quedan ${remaining} preguntas hoy`}
         </p>
       )}
