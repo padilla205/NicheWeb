@@ -193,6 +193,26 @@
   }
 }
 
+/* Cambio de tema fluido (ver hooks/useTheme.ts): una sola ola circular sobre la vista completa,
+   sin mezclar las dos capas y sin transiciones individuales que se queden atras */
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-transitioning::view-transition-new(root) {
+  z-index: 9999;
+}
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 /* Mapa en modo oscuro: invierte los colores de las calles para que no deslumbre */
 .dark .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);

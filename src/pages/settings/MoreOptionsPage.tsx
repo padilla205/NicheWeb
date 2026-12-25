@@ -31,7 +31,7 @@ export function MoreOptionsPage() {
         <h2 id="apariencia" className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
           Apariencia
         </h2>
-        <button type="button" role="switch" aria-checked={isDark} onClick={toggleTheme} className={`${rowClass} text-left`}>
+        <button type="button" role="switch" aria-checked={isDark} onClick={(event) => toggleTheme(event)} className={`${rowClass} text-left`}>
           <Moon className="size-4 text-muted-foreground" />
           <span className="flex-1">Modo oscuro</span>
           {/* Interruptor: la bolita se recorre a la derecha cuando esta encendido */}
