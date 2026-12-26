@@ -21,7 +21,7 @@ export function TopBar() {
   const { pathname } = useLocation()
   const searching = pathname === '/buscar'
   // En las pantallas con cabecera negra la barra se funde con ella (solo celular)
-  const onHero = ['/closet', '/feed', '/marketplace', '/outfits', '/profile'].includes(pathname)
+  const onHero = ['/closet', '/feed', '/marketplace', '/profile'].includes(pathname)
   // Ultima pantalla fuera del chat: tocar Mensajes otra vez estando en el chat regresa a ella
   const inChat = pathname.startsWith('/chat')
   const beforeChat = useRef('/feed')

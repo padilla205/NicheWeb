@@ -34,7 +34,7 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-1.5">
-      <div className="flex flex-col gap-1 rounded-3xl border border-border bg-background p-2 transition-[border-color,box-shadow] duration-150 focus-within:border-foreground/30 focus-within:ring-3 focus-within:ring-ring/30">
+      <div className="flex flex-col gap-1.5 rounded-[1.75rem] border border-border bg-background p-2.5 md:gap-1 md:rounded-3xl md:p-2 transition-[border-color,box-shadow] duration-150 focus-within:border-foreground/30 focus-within:ring-3 focus-within:ring-ring/30">
         <textarea
           ref={fieldRef}
           aria-label="Pregunta al asistente"
@@ -45,14 +45,14 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
           maxLength={CHAT_MAX_LENGTH}
           rows={1}
           disabled={out}
-          className="field-sizing-content max-h-36 min-h-10 w-full resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+          className="field-sizing-content max-h-40 min-h-12 w-full leading-relaxed md:max-h-36 md:min-h-10 md:leading-normal resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
         />
         <div className="flex items-center justify-between gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-9 rounded-full px-3.5"
+            className="h-10 rounded-full px-4 md:h-9 md:px-3.5"
             onClick={(event) => onSurprise(event.currentTarget.getBoundingClientRect())}
             disabled={disabled}
           >
@@ -69,7 +69,7 @@ export function ChatComposer({ onSend, onSurprise, disabled, remaining }: ChatCo
               type="submit"
               size="icon"
               aria-label="Enviar"
-              className="size-9 shrink-0 rounded-full"
+              className="size-10 shrink-0 rounded-full md:size-9"
               disabled={empty || disabled || out}
             >
               <ArrowUp strokeWidth={2} />
