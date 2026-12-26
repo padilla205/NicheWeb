@@ -152,6 +152,11 @@
     /* Sin zoom por doble toque: cada tap responde al instante (el zoom con dos dedos sigue) */
     touch-action: manipulation;
     }
+  /* Sin rebote al llegar arriba o abajo: en el iPhone se estiraba la pagina y se veia una franja
+     gris detras de la barra negra. Asi solo se desliza el contenido de la app */
+  html, body {
+    overscroll-behavior-y: none;
+    }
 }
 
 /* Area de toque de al menos 44x44 px (lo minimo recomendado para un dedo) sin cambiar como se ve;
