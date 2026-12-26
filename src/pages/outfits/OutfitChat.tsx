@@ -7,10 +7,11 @@ import { useUserLocation } from '@/hooks/useUserLocation'
 import { useWeather, type Weather } from '@/hooks/useWeather'
 import type { ClosetItem } from '@/lib/clothing'
 import { getCityLabel } from '@/lib/locations'
-import type { SendOrigin } from '@/lib/outfitChat'
+import type { ChatOutfit, SendOrigin } from '@/lib/outfitChat'
 import { generateOutfit, type OptionalSlot, weatherSuggestion } from '@/lib/outfits'
-import { AssistantAvatar, ChatBubble, ChatTyping } from './ChatBubble'
+import { AssistantAvatar, ChatBubble } from './ChatBubble'
 import { ChatComposer } from './ChatComposer'
+import { ChatThinking } from './ChatThinking'
 import { ChatWelcome } from './ChatWelcome'
 
 type OutfitChatProps = {
@@ -80,10 +81,17 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
     }
     addLocal('Sorprendeme', {
       text: suggestion ? `Uno al azar con tu ropa. ${suggestion.label}, asi que lo arme para este clima.` : 'Uno al azar con tu ropa.',
-      outfits: [{ title: 'Al azar', itemIds }],
+      outfits: [{ title: 'Al azar', itemIds, random: true }],
       listingIds: [],
       suggestions: ['Otro parecido', 'Hazlo mas formal'],
     })
+  }
+
+  // "Otra opcion" en una tarjeta: si salio al azar se vuelve a tirar (sin gastar preguntas); si la
+  // armo la IA, se le pide otra combinacion en lugar de esa
+  function another(outfit: ChatOutfit, from: SendOrigin) {
+    if (outfit.random) surprise(from)
+    else ask(`Dame otra opcion en lugar de "${outfit.title || 'ese outfit'}"`, from)
   }
 
   const blocked = isSending || remaining === 0
@@ -143,11 +151,12 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
                 items={items}
                 isLast={index === messages.length - 1}
                 onAsk={ask}
+                onAnother={another}
                 disabled={blocked}
                 flyFrom={message.id === lastUserId ? origin : null}
               />
             ))}
-            {isSending && <ChatTyping />}
+            {isSending && <ChatThinking items={items} />}
           </div>
         )}
         <div ref={endRef} className="h-px shrink-0 scroll-mb-4" />

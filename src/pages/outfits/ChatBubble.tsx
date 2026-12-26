@@ -4,10 +4,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
 import type { ClosetItem } from '@/lib/clothing'
-import type { ChatMessage, SendOrigin } from '@/lib/outfitChat'
-import { cn } from '@/lib/utils'
+import type { ChatMessage, ChatOutfit, SendOrigin } from '@/lib/outfitChat'
 import { ChatListings } from './ChatListings'
-import { ChatOutfitCard } from './ChatOutfitCard'
+import { ChatOutfitCarousel } from './ChatOutfitCarousel'
 
 type ChatBubbleProps = {
   message: ChatMessage
@@ -15,6 +14,7 @@ type ChatBubbleProps = {
   // Solo el ultimo mensaje muestra las preguntas para seguir
   isLast: boolean
   onAsk: (text: string, origin?: SendOrigin) => void
+  onAnother: (outfit: ChatOutfit, origin: SendOrigin) => void
   disabled: boolean
   // Solo en el mensaje que acabas de mandar: de donde sale volando
   flyFrom?: SendOrigin | null
@@ -34,7 +34,7 @@ export function AssistantAvatar() {
 
 // Un mensaje de la platica: tus preguntas a la derecha en alto contraste; las respuestas del
 // asistente a la izquierda dentro de una burbuja con borde, seguidas de outfits y ventas
-export function ChatBubble({ message, items, isLast, onAsk, disabled, flyFrom }: ChatBubbleProps) {
+export function ChatBubble({ message, items, isLast, onAsk, onAnother, disabled, flyFrom }: ChatBubbleProps) {
   const reduceMotion = useReducedMotion()
   const enter = reduceMotion
     ? {}
@@ -76,10 +76,9 @@ export function ChatBubble({ message, items, isLast, onAsk, disabled, flyFrom }:
           {message.text}
         </div>
         {message.outfits.length > 0 && (
-          <div className={cn('grid gap-3', message.outfits.length > 1 ? 'sm:grid-cols-2' : 'max-w-lg')}>
-            {message.outfits.map((outfit, index) => (
-              <ChatOutfitCard key={index} outfit={outfit} items={items} />
-            ))}
+          // En celular el carrusel usa todo el ancho del chat (sin la sangria del avatar) para que las tarjetas quepan
+          <div className="-ml-11 min-w-0 sm:ml-0">
+            <ChatOutfitCarousel outfits={message.outfits} items={items} onAnother={onAnother} disabled={disabled} />
           </div>
         )}
         {message.listingIds.length > 0 && <ChatListings ids={message.listingIds} />}
@@ -140,24 +139,6 @@ function UserBubble({ text, flyFrom }: { text: string; flyFrom?: SendOrigin | nu
       >
         {text}
       </p>
-    </div>
-  )
-}
-
-// Mientras el asistente piensa: tres puntos que laten dentro de una burbuja con borde
-export function ChatTyping() {
-  return (
-    <div role="status" aria-label="El asistente esta escribiendo" className="flex items-center gap-3">
-      <AssistantAvatar />
-      <span className="inline-flex items-center gap-1.5 rounded-2xl rounded-tl-md border border-border bg-background px-4 py-3.5">
-        {[0, 150, 300].map((delay) => (
-          <span
-            key={delay}
-            className="size-1.5 animate-pulse rounded-full bg-muted-foreground/70"
-            style={{ animationDelay: `${delay}ms` }}
-          />
-        ))}
-      </span>
     </div>
   )
 }

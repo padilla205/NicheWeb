@@ -261,6 +261,22 @@ html.theme-switching *::after {
   }
 }
 
+/* Chat de outfits: la bolita de fotos de tu closet gira mientras el asistente piensa.
+   Un poco inclinada para que se vea como esfera. Quieta si el sistema pide menos movimiento */
+.chat-orb {
+  animation: chat-orb 6s linear infinite;
+}
+@keyframes chat-orb {
+  from { transform: rotateX(-16deg) rotateY(0deg); }
+  to { transform: rotateX(-16deg) rotateY(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-orb {
+    animation: none;
+    transform: rotateX(-16deg);
+  }
+}
+
 /* ---------- Estilo plano ----------
    Como una tienda de ropa: fondo gris suave, tarjetas lisas que resaltan sobre el (blancas en claro,
    negras en oscuro), sin brillos ni sombras pesadas, para que las fotos de las prendas sean lo que
