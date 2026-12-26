@@ -13,3 +13,9 @@ export const mobileHeroClass = 'dark -mx-4 -mt-4 bg-black px-4 pt-3 pb-12 text-f
 // con cuadritos gris claro (ver .sheet en index.css)
 export const mobileSheetClass =
   'sheet max-md:relative max-md:-mx-4 max-md:-mt-6 max-md:-mb-[calc(var(--nav-h)+1rem+env(safe-area-inset-bottom))] max-md:rounded-t-[2rem] max-md:bg-background max-md:px-4 max-md:pt-5 max-md:pb-[calc(var(--nav-h)+1rem+env(safe-area-inset-bottom))] dark:max-md:border-t dark:max-md:border-white/10'
+
+// Marco del chat. En computadora: caja con borde bajo el titulo. En celular: de orilla a orilla y
+// exactamente del alto que queda entre la barra de arriba (4rem) y la de abajo, sin titulo encima,
+// para que haya mas espacio para leer y escribir (los margenes negativos anulan el relleno de la pagina)
+export const chatFrameClass =
+  'flex flex-col overflow-hidden bg-card max-md:-mx-4 max-md:-mt-4 max-md:-mb-4 max-md:h-[calc(100dvh-4rem-var(--nav-h)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] md:h-[calc(100dvh-11rem)] md:min-h-[32rem] md:rounded-3xl md:border-2 md:border-border'

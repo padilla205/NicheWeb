@@ -4,7 +4,7 @@ import { useAllItems } from '@/hooks/useItems'
 import { useOutfits } from '@/hooks/useOutfits'
 import { useProfile } from '@/hooks/useProfile'
 import { comboKey, piecesOf } from '@/lib/outfits'
-import { mobileHeroClass, mobileSheetClass } from '@/lib/styles'
+import { chatFrameClass } from '@/lib/styles'
 import { OutfitChat } from './OutfitChat'
 
 // Outfits es una sola columna dedicada al chat del asistente; Sorprendeme vive dentro de la caja
@@ -16,15 +16,11 @@ export function OutfitsPage() {
 
   return (
     <>
-      {/* Celular: cabecera negra solo con el titulo */}
-      <div className={mobileHeroClass}>
-        <h1 className="text-[32px] leading-tight font-bold tracking-tight">Outfits</h1>
-      </div>
-      <div className={mobileSheetClass}>
-        <div className="mx-auto max-w-4xl">
-          <PageTitle title="Outfits" className="max-md:hidden" />
-          {isPending ? <OutfitChatSkeleton /> : <OutfitChat items={items ?? []} savedKeys={savedKeys} />}
-        </div>
+      {/* En celular no hay titulo visible: el chat ocupa toda la pantalla entre la barra de arriba y la de abajo */}
+      <h1 className="sr-only md:hidden">Outfits</h1>
+      <div className="mx-auto max-w-4xl">
+        <PageTitle title="Outfits" className="max-md:hidden" />
+        {isPending ? <OutfitChatSkeleton /> : <OutfitChat items={items ?? []} savedKeys={savedKeys} />}
       </div>
     </>
   )
@@ -33,10 +29,7 @@ export function OutfitsPage() {
 // Mismo marco y proporciones que el chat real, para que al terminar de cargar no brinque la vista
 function OutfitChatSkeleton() {
   return (
-    <div
-      aria-hidden
-      className="flex h-[calc(100dvh-var(--nav-h)-11.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[26rem] flex-col overflow-hidden rounded-3xl border-2 border-border bg-card md:h-[calc(100dvh-11rem)] md:min-h-[32rem]"
-    >
+    <div aria-hidden className={chatFrameClass}>
       <div className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-5 md:py-3.5">
         <div className="size-8 animate-pulse rounded-full bg-muted" />
         <div className="flex flex-col gap-1.5">

@@ -7,6 +7,7 @@ import { useUserLocation } from '@/hooks/useUserLocation'
 import { useWeather, type Weather } from '@/hooks/useWeather'
 import type { ClosetItem } from '@/lib/clothing'
 import { getCityLabel } from '@/lib/locations'
+import { chatFrameClass } from '@/lib/styles'
 import type { ChatOutfit, SendOrigin } from '@/lib/outfitChat'
 import { generateOutfit, type OptionalSlot, weatherSuggestion } from '@/lib/outfits'
 import { AssistantAvatar, ChatBubble } from './ChatBubble'
@@ -104,7 +105,7 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
   return (
     <section
       aria-label="Asistente de outfits"
-      className="flex h-[calc(100dvh-var(--nav-h)-11.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[26rem] flex-col overflow-hidden rounded-3xl border-2 border-border bg-card md:h-[calc(100dvh-11rem)] md:min-h-[32rem]"
+      className={chatFrameClass}
     >
       {/* Cabecera del chat: identidad, resumen del closet, clima y reinicio de platica */}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 md:px-5 md:py-3.5">
@@ -130,9 +131,9 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
             </span>
           )}
           {messages.length > 0 && (
-            <Button variant="outline" size="sm" className="rounded-full" onClick={reset} disabled={isSending}>
+            <Button variant="outline" size="sm" className="rounded-full max-sm:size-9 max-sm:px-0" onClick={reset} disabled={isSending} aria-label="Nueva platica">
               <SquarePen strokeWidth={1.75} />
-              Nueva platica
+              <span className="max-sm:sr-only">Nueva platica</span>
             </Button>
           )}
         </div>
@@ -163,7 +164,7 @@ export function OutfitChat({ items, savedKeys }: OutfitChatProps) {
       </div>
 
       {/* Pie del chat con la caja de escritura integrada */}
-      <div className="shrink-0 border-t border-border bg-card px-3 py-3 md:px-4 md:py-3.5">
+      <div className="shrink-0 border-t border-border bg-card px-3 pt-3 pb-2.5 md:px-4 md:py-3.5">
         <ChatComposer onSend={ask} onSurprise={surprise} disabled={isSending} remaining={remaining} />
       </div>
     </section>
