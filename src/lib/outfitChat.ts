@@ -5,6 +5,8 @@ export type ChatOutfit = {
   title: string
   // Prendas del closet del usuario (ya revisadas por el servidor)
   itemIds: string[]
+  // Lo armo Sorprendeme (sin IA): "Otra opcion" vuelve a tirar al azar en vez de preguntar
+  random?: boolean
 }
 
 export type ChatMessage =
